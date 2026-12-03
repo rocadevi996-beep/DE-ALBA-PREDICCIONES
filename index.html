@@ -3,499 +3,1117 @@
 <html lang="es">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>DEALBA PREDICCIONES</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#080d18">
+<title>DEALBA PREDICCIONES | Análisis deportivo</title>
+
 <style>
 :root{
---bg:#080e19;--panel:#111d2e;--panel2:#17263c;--line:#293c56;
---txt:#edf4ff;--muted:#92a5bf;--blue:#4b91ff;--green:#29d6a0;
---yellow:#f5c65b;--red:#ff7184
+  --bg:#080d18;
+  --panel:#101827;
+  --panel2:#151f31;
+  --line:#25334a;
+  --text:#f1f5fb;
+  --muted:#94a3b8;
+  --green:#19d39b;
+  --blue:#4e8cff;
+  --red:#ff6577;
+  --yellow:#f5c451;
+  --radius:17px;
 }
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--txt);font-family:Arial,sans-serif}
+body{
+  margin:0;
+  background:var(--bg);
+  color:var(--text);
+  font-family:Inter,Arial,sans-serif;
+}
 button,select{font:inherit}
-.top{height:70px;background:#0d1727;border-bottom:1px solid var(--line);
-display:flex;align-items:center;justify-content:space-between;padding:0 5%;
-position:sticky;top:0;z-index:5}
-.logo{font-weight:900;font-size:20px;letter-spacing:1px}
-.logo span{color:var(--green)}
-.connection{font-size:12px;color:var(--muted)}
-.dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--green);margin-right:7px}
-.container{max-width:1450px;margin:auto;padding:28px 4% 60px}
-.heading{display:flex;align-items:center;justify-content:space-between;gap:15px;margin-bottom:25px}
-h1{font-size:29px;margin:0 0 8px}
-h2{font-size:17px;margin:0 0 16px}
-h3{font-size:15px;margin:0}
-.sub{color:var(--muted);font-size:13px}
-.panel{background:var(--panel);border:1px solid var(--line);border-radius:13px;padding:20px;margin-bottom:18px}
-.row{display:flex;align-items:center;justify-content:space-between;gap:12px}
-.controls{display:flex;flex-wrap:wrap;gap:10px;margin:18px 0}
-select{background:var(--panel2);color:var(--txt);border:1px solid var(--line);border-radius:8px;padding:12px;min-width:220px}
-.btn{border:0;background:var(--blue);color:white;padding:11px 16px;border-radius:8px;font-weight:700;cursor:pointer}
-.btn.secondary{background:var(--panel2);border:1px solid var(--line)}
-.btn:disabled{opacity:.5;cursor:wait}
-.cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
-.match{background:#0d1829;border:1px solid var(--line);border-radius:12px;padding:16px;cursor:pointer;transition:.18s}
-.match:hover{border-color:var(--blue);transform:translateY(-2px)}
-.matchtop{display:flex;justify-content:space-between;gap:8px;color:var(--muted);font-size:11px;margin-bottom:17px}
-.pill{background:#1c3150;color:#b9d5ff;border-radius:20px;padding:5px 9px;font-size:10px}
-.teams{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:10px}
-.team{text-align:center;font-weight:700;font-size:13px;line-height:1.4}
-.team img{width:38px;height:38px;object-fit:contain;display:block;margin:0 auto 8px}
-.vs{color:var(--muted);font-size:12px}
-.matchdate{text-align:center;color:var(--muted);font-size:11px;margin-top:15px}
-.selecthint{text-align:center;color:#9fc4ff;font-size:11px;margin-top:13px}
-.empty{grid-column:1/-1;text-align:center;padding:45px 15px;color:var(--muted)}
+button{cursor:pointer}
+.topbar{
+  position:sticky;top:0;z-index:20;
+  background:rgba(8,13,24,.94);
+  backdrop-filter:blur(15px);
+  border-bottom:1px solid var(--line);
+}
+.top-inner{
+  max-width:1450px;margin:auto;padding:16px 25px;
+  display:flex;align-items:center;justify-content:space-between;
+  gap:15px;
+}
+.brand{display:flex;align-items:center;gap:12px}
+.logo{
+  width:43px;height:43px;border-radius:13px;
+  display:grid;place-items:center;
+  background:linear-gradient(135deg,#19d39b,#087e9b);
+  color:#04130f;font-weight:1000;font-size:22px;
+}
+.brand h1{font-size:17px;letter-spacing:1.5px;margin:0}
+.brand small{display:block;color:var(--muted);font-size:10px;margin-top:4px;letter-spacing:2px}
+.status{
+  display:flex;align-items:center;gap:8px;
+  color:var(--muted);font-size:12px
+}
+.dot{width:8px;height:8px;background:var(--green);border-radius:50%}
+.container{max-width:1450px;margin:auto;padding:27px 25px 60px}
+.hero{
+  padding:28px;border:1px solid var(--line);border-radius:22px;
+  background:radial-gradient(circle at 85% 10%,#173d45 0,transparent 38%),
+             linear-gradient(120deg,#111d30,#101827);
+  margin-bottom:23px;
+}
+.eyebrow{color:var(--green);font-size:11px;font-weight:800;letter-spacing:2px}
+.hero h2{font-size:clamp(25px,4vw,39px);margin:12px 0 9px}
+.hero p{color:var(--muted);max-width:700px;line-height:1.65;margin:0}
+.toolbar{
+  display:grid;grid-template-columns:1.4fr 1fr 1fr auto;
+  gap:12px;margin:20px 0;
+}
+.field label{
+  display:block;color:var(--muted);font-size:11px;
+  margin:0 0 8px 3px;font-weight:700;text-transform:uppercase;
+  letter-spacing:.7px
+}
+select{
+  width:100%;height:47px;background:var(--panel);
+  border:1px solid var(--line);border-radius:11px;
+  padding:0 13px;color:var(--text);outline:none
+}
+.btn{
+  border:0;border-radius:11px;padding:0 18px;
+  background:var(--green);color:#04150f;font-weight:800;
+  min-height:47px;transition:.2s
+}
+.btn:hover{filter:brightness(1.1);transform:translateY(-1px)}
+.btn.secondary{
+  background:var(--panel2);border:1px solid var(--line);
+  color:var(--text)
+}
+.section-head{
+  display:flex;justify-content:space-between;align-items:center;
+  gap:12px;margin:27px 0 15px
+}
+.section-head h3{font-size:17px;margin:0}
+.count{color:var(--muted);font-size:12px}
+.match-grid{
+  display:grid;grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:14px
+}
+.match-card{
+  background:var(--panel);border:1px solid var(--line);
+  border-radius:var(--radius);padding:17px;
+  transition:.2s;cursor:pointer;min-width:0
+}
+.match-card:hover{
+  border-color:#3e9e89;transform:translateY(-3px);
+  background:#121e2e
+}
+.match-meta{
+  display:flex;justify-content:space-between;gap:8px;
+  color:var(--muted);font-size:11px;margin-bottom:18px
+}
+.live{color:var(--green);font-weight:800}
+.team-line{
+  display:grid;grid-template-columns:1fr auto 1fr;
+  align-items:center;gap:10px
+}
+.team{
+  display:flex;align-items:center;gap:9px;
+  min-width:0;font-size:13px;font-weight:700
+}
+.team.away{justify-content:flex-end;text-align:right}
+.team img{width:29px;height:29px;object-fit:contain}
+.team span{overflow:hidden;text-overflow:ellipsis}
+.vs{color:var(--muted);font-size:11px;font-weight:800}
+.score{
+  font-size:21px;font-weight:900;letter-spacing:2px;
+  white-space:nowrap
+}
+.card-bottom{
+  border-top:1px solid var(--line);margin-top:16px;
+  padding-top:12px;display:flex;justify-content:space-between;
+  color:var(--muted);font-size:11px
+}
+.empty,.loading,.error{
+  padding:35px 20px;text-align:center;
+  border:1px dashed var(--line);border-radius:var(--radius);
+  color:var(--muted);background:var(--panel)
+}
+.error{color:#ff9ba7;border-color:#703b49}
 .hidden{display:none!important}
-.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:17px 0}
-.stat{background:#0d1829;border:1px solid var(--line);border-radius:10px;padding:14px}
-.stat small{display:block;color:var(--muted);font-size:10px;margin-bottom:8px}
-.stat b{font-size:22px}
-.bar{height:9px;background:#293c56;border-radius:20px;overflow:hidden;display:flex;margin:12px 0}
-.bar span:nth-child(1){background:#4b91ff}
-.bar span:nth-child(2){background:#f5c65b}
-.bar span:nth-child(3){background:#29d6a0}
-.outcomes{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
-.outcome{padding:13px;background:#0d1829;border-radius:9px;text-align:center}
-.outcome small{display:block;color:var(--muted);font-size:10px;margin-bottom:7px}
-.outcome b{font-size:22px}
-.marketgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
-.market{background:#0d1829;border:1px solid var(--line);padding:13px;border-radius:9px}
-.market small{display:block;color:var(--muted);font-size:10px;margin-bottom:8px}
-.market b{font-size:19px}
-.recommend{background:#10312c;border:1px solid #236653;border-radius:11px;padding:17px;margin-top:15px}
-.recommend small{color:#9ce7d0}
-.recommend h3{font-size:20px;color:var(--green);margin:8px 0}
-.explain{font-size:12px;line-height:1.7;color:var(--muted);margin-top:10px}
-.history{display:grid;grid-template-columns:1fr 1fr;gap:14px}
-.historybox{background:#0d1829;border:1px solid var(--line);padding:14px;border-radius:10px}
-.historyrow{display:flex;justify-content:space-between;gap:8px;padding:9px 0;border-bottom:1px solid var(--line);font-size:11px}
-.historyrow:last-child{border:0}
-.good{color:var(--green)}.warn{color:var(--yellow)}
-.loading{text-align:center;padding:40px;color:var(--muted)}
-.error{color:#ff9cab;line-height:1.6}
-.note{font-size:11px;color:var(--muted);line-height:1.7;margin-top:18px}
-footer{text-align:center;color:var(--muted);padding:25px;font-size:11px}
-@media(max-width:900px){.cards{grid-template-columns:repeat(2,1fr)}}
-@media(max-width:600px){.cards{grid-template-columns:1fr}.stats{grid-template-columns:repeat(2,1fr)}.marketgrid{grid-template-columns:repeat(2,1fr)}.heading{align-items:flex-start;flex-direction:column}.container{padding:20px 4%}.top{padding:0 4%}.history{grid-template-columns:1fr}}
+.analysis{
+  margin-top:25px;border:1px solid var(--line);
+  border-radius:20px;background:var(--panel);overflow:hidden
+}
+.analysis-head{
+  padding:22px;background:linear-gradient(120deg,#14243a,#102b30);
+  display:flex;justify-content:space-between;align-items:center;
+  gap:15px;flex-wrap:wrap
+}
+.analysis-head h2{margin:0;font-size:21px}
+.analysis-head p{color:var(--muted);font-size:12px;margin:7px 0 0}
+.analysis-body{padding:22px}
+.back{
+  background:transparent;border:1px solid var(--line);
+  border-radius:9px;color:var(--text);padding:10px 14px
+}
+.match-title{
+  display:grid;grid-template-columns:1fr auto 1fr;
+  align-items:center;text-align:center;gap:15px;
+  padding:15px 0 26px
+}
+.big-team{font-weight:800;font-size:15px}
+.big-team img{width:55px;height:55px;object-fit:contain;display:block;margin:0 auto 9px}
+.vs-large{color:var(--green);font-weight:900}
+.stat-grid{
+  display:grid;grid-template-columns:repeat(4,1fr);
+  gap:12px;margin:15px 0 24px
+}
+.stat-box{
+  padding:16px;background:var(--panel2);
+  border:1px solid var(--line);border-radius:13px
+}
+.stat-box small{color:var(--muted);font-size:11px}
+.stat-box strong{display:block;font-size:24px;margin-top:8px}
+.subheading{font-size:16px;margin:25px 0 13px}
+.prob-grid{
+  display:grid;grid-template-columns:repeat(3,1fr);gap:12px
+}
+.prob-card{
+  background:var(--panel2);border:1px solid var(--line);
+  padding:15px;border-radius:13px
+}
+.prob-card small{color:var(--muted)}
+.prob-card strong{display:block;font-size:24px;margin:9px 0}
+.bar{height:8px;border-radius:20px;background:#29364b;overflow:hidden}
+.bar span{height:100%;display:block;background:var(--green);border-radius:20px}
+.two-cols{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.history{
+  border:1px solid var(--line);border-radius:13px;overflow:hidden
+}
+.history h4{margin:0;padding:14px;background:var(--panel2);font-size:13px}
+.history-row{
+  display:grid;grid-template-columns:1fr auto auto;
+  gap:12px;padding:11px 13px;border-top:1px solid var(--line);
+  font-size:12px;align-items:center
+}
+.result-G{color:var(--green);font-weight:900}
+.result-E{color:var(--yellow);font-weight:900}
+.result-P{color:var(--red);font-weight:900}
+.recommendation{
+  padding:18px;border:1px solid #23634f;
+  background:#102a27;border-radius:14px;margin-top:20px
+}
+.recommendation h4{color:var(--green);margin:0 0 9px}
+.recommendation p{color:#c3d8d1;font-size:13px;line-height:1.6;margin:0}
+.warning{
+  padding:14px;border:1px solid #705d31;
+  background:#302819;color:#f5d995;border-radius:12px;
+  font-size:12px;line-height:1.6;margin-top:15px
+}
+.disclaimer{
+  margin-top:24px;color:var(--muted);font-size:11px;
+  line-height:1.7;border-top:1px solid var(--line);padding-top:17px
+}
+footer{
+  border-top:1px solid var(--line);padding:22px;
+  text-align:center;color:var(--muted);font-size:11px
+}
+@media(max-width:950px){
+  .match-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .toolbar{grid-template-columns:1fr 1fr}
+}
+@media(max-width:600px){
+  .top-inner{padding:13px 15px}
+  .container{padding:18px 14px 40px}
+  .hero{padding:21px}
+  .match-grid{grid-template-columns:1fr}
+  .toolbar{grid-template-columns:1fr}
+  .stat-grid{grid-template-columns:1fr 1fr}
+  .prob-grid{grid-template-columns:1fr}
+  .two-cols{grid-template-columns:1fr}
+  .analysis-body{padding:15px}
+}
 </style>
 </head>
+
 <body>
-<header class="top">
- <div class="logo">DEALBA <span>PREDICCIONES</span></div>
- <div class="connection"><i class="dot"></i><span id="connection">Conectando...</span></div>
+
+<header class="topbar">
+  <div class="top-inner">
+    <div class="brand">
+      <div class="logo">D</div>
+      <div>
+        <h1>DEALBA PREDICCIONES</h1>
+        <small>SPORTS ANALYTICS</small>
+      </div>
+    </div>
+    <div class="status">
+      <span class="dot" id="statusDot"></span>
+      <span id="statusText">Conectando motor...</span>
+    </div>
+  </div>
 </header>
 
 <main class="container">
- <section id="listScreen">
-  <div class="heading">
-   <div>
-    <h1>Centro de partidos</h1>
-    <div class="sub">Selecciona una competición y después el encuentro que deseas analizar.</div>
-   </div>
-   <button class="btn" id="reload">↻ Actualizar</button>
-  </div>
 
-  <section class="panel">
-   <div class="row">
-    <h2>Competiciones disponibles</h2>
-    <span class="pill" id="count">0 partidos</span>
-   </div>
-   <div class="controls">
-    <select id="league">
-     <option value="eng.1">Premier League</option>
-     <option value="esp.1">LaLiga</option>
-     <option value="ita.1">Serie A</option>
-     <option value="ger.1">Bundesliga</option>
-     <option value="fra.1">Ligue 1</option>
-     <option value="por.1">Primeira Liga</option>
-     <option value="ned.1">Eredivisie</option>
-     <option value="usa.1">MLS</option>
-     <option value="mex.1">Liga MX</option>
-     <option value="bra.1">Brasileirão</option>
-     <option value="arg.1">Liga Argentina</option>
-     <option value="uefa.champions">Champions League</option>
-     <option value="uefa.europa">Europa League</option>
-     <option value="conmebol.libertadores">Copa Libertadores</option>
-     <option value="conmebol.sudamericana">Copa Sudamericana</option>
-    </select>
-    <select id="filter">
-     <option value="upcoming">Próximos partidos</option>
-     <option value="today">Partidos de hoy</option>
-     <option value="all">Todos los encuentros</option>
-     <option value="played">Finalizados</option>
-    </select>
-   </div>
-   <div id="matchList" class="cards">
-    <div class="loading">Cargando calendario...</div>
-   </div>
+  <section class="hero">
+    <div class="eyebrow">CENTRO DE ANÁLISIS DEPORTIVO</div>
+    <h2>Datos antes que intuición.</h2>
+    <p>
+      Explora competiciones, consulta sus partidos y analiza el rendimiento
+      histórico de cada equipo. Selecciona un encuentro para consultar
+      sus estadísticas y estimaciones.
+    </p>
   </section>
-  <p class="note">Los encuentros se consultan automáticamente. La disponibilidad del calendario depende de la cobertura de la fuente deportiva y de su servicio público.</p>
- </section>
 
- <section id="analysisScreen" class="hidden">
-  <div class="heading">
-   <div>
-    <h1>Análisis del encuentro</h1>
-    <div class="sub">Estudio estadístico del historial de ambos equipos.</div>
-   </div>
-   <button class="btn secondary" id="back">← Volver a partidos</button>
+  <section class="toolbar">
+    <div class="field">
+      <label for="leagueSelect">Competición</label>
+      <select id="leagueSelect">
+        <option value="">Cargando competiciones...</option>
+      </select>
+    </div>
+
+    <div class="field">
+      <label for="filterSelect">Partidos</label>
+      <select id="filterSelect">
+        <option value="all">Todos</option>
+        <option value="today">Hoy</option>
+        <option value="upcoming">Próximos</option>
+        <option value="live">En directo</option>
+        <option value="finished">Finalizados</option>
+      </select>
+    </div>
+
+    <div class="field">
+      <label for="sortSelect">Orden</label>
+      <select id="sortSelect">
+        <option value="date">Fecha del partido</option>
+        <option value="recent">Más recientes</option>
+      </select>
+    </div>
+
+    <button class="btn" id="refreshBtn">Actualizar partidos</button>
+  </section>
+
+  <section>
+    <div class="section-head">
+      <h3 id="matchHeading">Partidos disponibles</h3>
+      <span class="count" id="matchCount">0 partidos</span>
+    </div>
+    <div id="matchContainer" class="match-grid">
+      <div class="loading">Cargando calendario deportivo...</div>
+    </div>
+  </section>
+
+  <section id="analysisSection" class="analysis hidden">
+    <div class="analysis-head">
+      <div>
+        <h2>Análisis del encuentro</h2>
+        <p id="analysisCompetition">Procesando información estadística...</p>
+      </div>
+      <button class="back" id="backBtn">← Volver a partidos</button>
+    </div>
+    <div class="analysis-body" id="analysisContent">
+      <div class="loading">Analizando historial de los equipos...</div>
+    </div>
+  </section>
+
+  <div class="disclaimer">
+    Las probabilidades son estimaciones estadísticas basadas en los
+    registros disponibles. No representan garantías de acierto ni
+    recomendaciones financieras. La disponibilidad y profundidad de los
+    datos dependen de la cobertura de la fuente deportiva.
   </div>
-  <div class="panel">
-   <div class="row">
-    <span class="pill" id="analysisLeague">COMPETICIÓN</span>
-    <span class="sub" id="analysisDate"></span>
-   </div>
-   <div class="teams" style="margin:25px 0">
-    <div class="team"><img id="homeLogo" alt=""><span id="homeName"></span></div>
-    <div class="vs">VS</div>
-    <div class="team"><img id="awayLogo" alt=""><span id="awayName"></span></div>
-   </div>
-   <div id="analysisContent"><div class="loading">Consultando historial y calculando pronóstico...</div></div>
-  </div>
- </section>
 </main>
-<footer>DEALBA PREDICCIONES · ANÁLISIS ESTADÍSTICO DE FÚTBOL</footer>
+
+<footer>
+  DEALBA PREDICCIONES · Plataforma de análisis deportivo
+</footer>
 
 <script>
-// CAMBIA ESTA DIRECCIÓN POR LA DE TU WORKER PUBLICADO.
-const API = "https://dealbapredicciones.rocadevi996.workers.dev/";
+/* =========================================================
+   CONFIGURACIÓN
+========================================================= */
+
+const API = "https://dealbapredicciones.rocadevi996.workers.dev";
 
 const $ = id => document.getElementById(id);
-let matches = [];
+
+let allMatches = [];
+let selectedLeague = "";
+let selectedCompetition = "";
 let selectedMatch = null;
 
-function dateText(date){
- return new Date(date).toLocaleString("es-CO",{
-  dateStyle:"medium",timeStyle:"short"
- });
-}
-function sameDay(a,b){return new Date(a).toDateString()===b.toDateString()}
-function pct(x){return (x*100).toFixed(1)+"%"}
-function mean(arr){return arr.length?arr.reduce((a,b)=>a+b,0)/arr.length:null}
-function poisson(lambda,k){
- let p=Math.exp(-lambda);
- for(let i=1;i<=k;i++)p*=lambda/i;
- return p;
-}
-function poissonArray(lambda,max=10){
- return Array.from({length:max+1},(_,i)=>poisson(lambda,i));
-}
-function safeScore(n){return Number.isFinite(n)?n:null}
+const leagueSelect = $("leagueSelect");
+const filterSelect = $("filterSelect");
+const sortSelect = $("sortSelect");
+const matchContainer = $("matchContainer");
 
-function teamStats(history,teamId,venue){
- const games=history.filter(m=>{
-  const isHome=m.home.id===String(teamId);
-  const isAway=m.away.id===String(teamId);
-  if(!isHome&&!isAway)return false;
-  if(venue==="home"&&!isHome)return false;
-  if(venue==="away"&&!isAway)return false;
-  return Number.isFinite(m.home.score)&&Number.isFinite(m.away.score);
- }).sort((a,b)=>new Date(b.date)-new Date(a.date)).slice(0,10);
+/* =========================================================
+   CONEXIÓN CON EL WORKER
+========================================================= */
 
- const scored=[],conceded=[];
- games.forEach(m=>{
-  const home=m.home.id===String(teamId);
-  scored.push(home?m.home.score:m.away.score);
-  conceded.push(home?m.away.score:m.home.score);
- });
- return {
-  games:games.length,
-  scored:mean(scored),
-  conceded:mean(conceded),
-  rows:games
- };
-}
-
-function calculateModel(data){
- const match=data.match;
- const hHistory=data.homeHistory||[];
- const aHistory=data.awayHistory||[];
-
- const hHome=teamStats(hHistory,match.home.id,"home");
- const hAll=teamStats(hHistory,match.home.id,"all");
- const aAway=teamStats(aHistory,match.away.id,"away");
- const aAll=teamStats(aHistory,match.away.id,"all");
-
- if(hAll.games<3||aAll.games<3){
-  return {ready:false,hAll,aAll,hHome,aAway};
- }
-
- const hAttack=hHome.scored!==null
-  ? .65*hHome.scored+.35*hAll.scored:hAll.scored;
- const hDefense=hHome.conceded!==null
-  ? .65*hHome.conceded+.35*hAll.conceded:hAll.conceded;
- const aAttack=aAway.scored!==null
-  ? .65*aAway.scored+.35*aAll.scored:aAll.scored;
- const aDefense=aAway.conceded!==null
-  ? .65*aAway.conceded+.35*aAll.conceded:aAll.conceded;
-
- // Referencias generales iniciales; se deben recalibrar por competición
- // cuando se disponga de una muestra amplia de esa liga.
- const expectedHome=Math.max(.15,Math.min(4.5,
-  1.40*(hAttack/1.45)*(aDefense/1.35)
- ));
- const expectedAway=Math.max(.15,Math.min(4.5,
-  1.12*(aAttack/1.20)*(hDefense/1.40)
- ));
-
- const ph=poissonArray(expectedHome);
- const pa=poissonArray(expectedAway);
- let home=0,draw=0,away=0,over15=0,over25=0,under35=0,btts=0;
- let scores=[];
-
- for(let i=0;i<ph.length;i++){
-  for(let j=0;j<pa.length;j++){
-   const p=ph[i]*pa[j];
-   if(i>j)home+=p;
-   else if(i===j)draw+=p;
-   else away+=p;
-   if(i+j>=2)over15+=p;
-   if(i+j>=3)over25+=p;
-   if(i+j<=3)under35+=p;
-   if(i>0&&j>0)btts+=p;
-   scores.push({score:i+" - "+j,p});
-  }
- }
- scores.sort((a,b)=>b.p-a.p);
-
- const markets=[
-  {name:"Victoria local",p:home},
-  {name:"Empate",p:draw},
-  {name:"Victoria visitante",p:away},
-  {name:"Más de 1.5 goles",p:over15},
-  {name:"Más de 2.5 goles",p:over25},
-  {name:"Menos de 3.5 goles",p:under35},
-  {name:"Ambos equipos anotan",p:btts},
-  {name:"Doble oportunidad 1X",p:home+draw},
-  {name:"Doble oportunidad X2",p:draw+away}
- ].sort((a,b)=>b.p-a.p);
-
- // No se recomienda un mercado por probabilidad aislada:
- // se exige un mínimo estadístico y se muestra como estimación.
- const best=markets.find(m=>m.p>=.65) || null;
- const sample=Math.min(hAll.games,aAll.games);
- const confidence=Math.min(90,Math.round(35+sample*4));
-
- return {
-  ready:true,expectedHome,expectedAway,home,draw,away,
-  over15,over25,under35,btts,scores,markets,best,
-  confidence,hHome,hAll,aAway,aAll
- };
-}
-
-function matchCard(m){
- const date=new Date(m.date);
- return `<article class="match" data-id="${m.id}">
-  <div class="matchtop">
-   <span>${m.league}</span>
-   <span class="pill">${m.completed?"Finalizado":"Programado"}</span>
-  </div>
-  <div class="teams">
-   <div class="team">
-    ${m.home.logo?`<img src="${m.home.logo}" alt="">`:""}
-    <span>${m.home.name}</span>
-   </div>
-   <span class="vs">VS</span>
-   <div class="team">
-    ${m.away.logo?`<img src="${m.away.logo}" alt="">`:""}
-    <span>${m.away.name}</span>
-   </div>
-  </div>
-  <div class="matchdate">${dateText(m.date)}</div>
-  <div class="selecthint">Seleccionar y analizar →</div>
- </article>`;
-}
-
-function renderMatches(){
- const filter=$("filter").value;
- const now=new Date();
- const list=matches.filter(m=>{
-  const d=new Date(m.date);
-  if(filter==="upcoming")return !m.completed&&d>=new Date(now.getTime()-3600000);
-  if(filter==="today")return sameDay(d,now);
-  if(filter==="played")return m.completed;
-  return true;
- });
- $("count").textContent=list.length+" partidos";
- $("matchList").innerHTML=list.length
-  ?list.map(matchCard).join("")
-  :'<div class="empty">No hay encuentros para este filtro en el calendario consultado.</div>';
- document.querySelectorAll(".match").forEach(card=>{
-  card.addEventListener("click",()=>{
-   const match=matches.find(m=>m.id===card.dataset.id);
-   if(match)analyze(match);
+async function apiRequest(path) {
+  const response = await fetch(API + path, {
+    method: "GET",
+    headers: { "Accept": "application/json" }
   });
- });
+
+  let data;
+
+  try {
+    data = await response.json();
+  } catch {
+    throw new Error("El servidor devolvió una respuesta no válida.");
+  }
+
+  if (!response.ok || data.success === false) {
+    throw new Error(
+      data.details || data.error || "No se pudo completar la consulta."
+    );
+  }
+
+  return data;
 }
 
-async function loadMatches(){
- const button=$("reload");
- button.disabled=true;
- button.textContent="Actualizando...";
- $("matchList").innerHTML='<div class="loading">Consultando la competición...</div>';
- $("connection").textContent="Consultando fuente deportiva";
- try{
-  const league=$("league").value;
-  const response=await fetch(API+"/api/matches?league="+encodeURIComponent(league));
-  const data=await response.json();
-  if(!response.ok||!data.ok)throw new Error(data.error||"No se pudo cargar el calendario.");
-  matches=data.matches||[];
-  $("connection").textContent="Calendario conectado";
-  renderMatches();
- }catch(error){
-  $("matchList").innerHTML=`<div class="empty error">${error.message}<br><br>Comprueba la dirección del Worker y que esté publicado.</div>`;
-  $("connection").textContent="Error de conexión";
- }finally{
-  button.disabled=false;
-  button.textContent="↻ Actualizar";
- }
+async function checkConnection() {
+  try {
+    const data = await apiRequest("/api/health");
+
+    $("statusText").textContent =
+      data.status === "active" ? "Motor conectado" : "Servicio disponible";
+
+    $("statusDot").style.background = "#19d39b";
+  } catch (error) {
+    $("statusText").textContent = "Error de conexión";
+    $("statusDot").style.background = "#ff6577";
+  }
 }
 
-function historyMarkup(title,stats){
- if(!stats.rows.length){
-  return `<div class="historybox"><h3>${title}</h3><p class="sub">Sin suficientes partidos de esta condición.</p></div>`;
- }
- return `<div class="historybox">
-  <h3>${title}</h3>
-  <div class="historyrow"><span>Partidos analizados</span><b>${stats.games}</b></div>
-  <div class="historyrow"><span>Goles a favor por partido</span><b>${stats.scored.toFixed(2)}</b></div>
-  <div class="historyrow"><span>Goles recibidos por partido</span><b>${stats.conceded.toFixed(2)}</b></div>
-  ${stats.rows.slice(0,5).map(m=>{
-   const isHome=m.home.id===stats.rows[0]?.home.id;
-   return `<div class="historyrow"><span>${m.home.name} - ${m.away.name}</span><b>${m.home.score} - ${m.away.score}</b></div>`;
-  }).join("")}
- </div>`;
+/* =========================================================
+   CARGAR COMPETICIONES
+========================================================= */
+
+async function loadCompetitions() {
+  leagueSelect.innerHTML =
+    '<option value="">Cargando...</option>';
+
+  try {
+    const data = await apiRequest("/api/competitions");
+
+    leagueSelect.innerHTML =
+      '<option value="">Selecciona una competición</option>';
+
+    data.competitions.forEach(competition => {
+      const option = document.createElement("option");
+      option.value = competition.id;
+      option.textContent = competition.name;
+      leagueSelect.appendChild(option);
+    });
+
+    // Selección inicial
+    const initial = data.competitions.find(
+      item => item.id === "eng.1"
+    ) || data.competitions[0];
+
+    if (initial) {
+      leagueSelect.value = initial.id;
+      selectedLeague = initial.id;
+      selectedCompetition = initial.name;
+      await loadMatches();
+    }
+
+  } catch (error) {
+    leagueSelect.innerHTML =
+      '<option value="">No se pudieron cargar las competiciones</option>';
+
+    showMessage(
+      "No fue posible cargar las competiciones. " + error.message,
+      true
+    );
+  }
 }
 
-function marketMarkup(m){
- return `<div class="market"><small>${m.name}</small><b>${pct(m.p)}</b></div>`;
+/* =========================================================
+   CARGAR PARTIDOS
+========================================================= */
+
+async function loadMatches() {
+  const league = leagueSelect.value;
+
+  if (!league) {
+    showMessage("Selecciona una competición para consultar sus partidos.");
+    return;
+  }
+
+  selectedLeague = league;
+  selectedCompetition =
+    leagueSelect.options[leagueSelect.selectedIndex].textContent;
+
+  $("matchHeading").textContent = selectedCompetition;
+  matchContainer.innerHTML =
+    '<div class="loading">Consultando calendario y resultados...</div>';
+
+  $("matchCount").textContent = "Actualizando";
+
+  try {
+    const data = await apiRequest(
+      "/api/matches?league=" + encodeURIComponent(league)
+    );
+
+    allMatches = Array.isArray(data.matches)
+      ? data.matches
+      : [];
+
+    renderMatches();
+
+  } catch (error) {
+    allMatches = [];
+
+    showMessage(
+      "No se pudieron cargar los partidos. " + error.message,
+      true
+    );
+
+    $("matchCount").textContent = "Error";
+  }
 }
 
-function showAnalysis(data){
- const m=data.match;
- const model=calculateModel(data);
- $("analysisLeague").textContent=m.league;
- $("analysisDate").textContent=dateText(m.date);
- $("homeName").textContent=m.home.name;
- $("awayName").textContent=m.away.name;
- $("homeLogo").src=m.home.logo||"";
- $("awayLogo").src=m.away.logo||"";
+/* =========================================================
+   FILTRAR Y MOSTRAR PARTIDOS
+========================================================= */
 
- if(!model.ready){
-  $("analysisContent").innerHTML=`
-   <div class="recommend" style="background:#332b18;border-color:#715b27">
-    <small>ANÁLISIS INCOMPLETO</small>
-    <h3 style="color:var(--yellow)">No emitir apuesta todavía</h3>
-    <div class="explain">El sistema encontró ${model.hAll.games} partidos del local y ${model.aAll.games} del visitante. Se necesitan al menos tres partidos finalizados de cada equipo para calcular un modelo inicial. No se fabricarán probabilidades cuando falten datos.</div>
-   </div>
-   <div class="history">
-    ${historyMarkup("Historial del local",model.hAll)}
-    ${historyMarkup("Historial del visitante",model.aAll)}
-   </div>`;
-  return;
- }
-
- const best=model.best;
- $("analysisContent").innerHTML=`
-  <div class="stats">
-   <div class="stat"><small>GOLES ESPERADOS LOCAL</small><b>${model.expectedHome.toFixed(2)}</b></div>
-   <div class="stat"><small>GOLES ESPERADOS VISITANTE</small><b>${model.expectedAway.toFixed(2)}</b></div>
-   <div class="stat"><small>PARTIDOS DEL LOCAL</small><b>${model.hAll.games}</b></div>
-   <div class="stat"><small>PARTIDOS DEL VISITANTE</small><b>${model.aAll.games}</b></div>
-  </div>
-
-  <h2>Probabilidades de resultado</h2>
-  <div class="outcomes">
-   <div class="outcome"><small>VICTORIA LOCAL</small><b>${pct(model.home)}</b></div>
-   <div class="outcome"><small>EMPATE</small><b>${pct(model.draw)}</b></div>
-   <div class="outcome"><small>VICTORIA VISITANTE</small><b>${pct(model.away)}</b></div>
-  </div>
-  <div class="bar">
-   <span style="width:${model.home*100}%"></span>
-   <span style="width:${model.draw*100}%"></span>
-   <span style="width:${model.away*100}%"></span>
-  </div>
-
-  <h2 style="margin-top:25px">Mercados de goles</h2>
-  <div class="marketgrid">
-   ${marketMarkup({name:"Más de 1.5 goles",p:model.over15})}
-   ${marketMarkup({name:"Más de 2.5 goles",p:model.over25})}
-   ${marketMarkup({name:"Menos de 3.5 goles",p:model.under35})}
-   ${marketMarkup({name:"Ambos anotan",p:model.btts})}
-   ${marketMarkup({name:"Doble oportunidad 1X",p:model.home+model.draw})}
-   ${marketMarkup({name:"Doble oportunidad X2",p:model.draw+model.away})}
-  </div>
-
-  <div class="recommend">
-   <small>RECOMENDACIÓN DEL MOTOR</small>
-   ${best
-    ?`<h3>${best.name} · ${pct(best.p)}</h3>
-      <div class="explain">Mercado con probabilidad estimada de al menos 65% entre los mercados calculados. Confianza de muestra: ${model.confidence}/100. Esta puntuación mide la cantidad de historial, no una garantía de acierto.</div>`
-    :`<h3 style="color:var(--yellow)">NO APOSTAR</h3>
-      <div class="explain">Ninguno de los mercados alcanza el umbral estadístico configurado del 65%. El modelo no forzará una recomendación.</div>`
-   }
-  </div>
-
-  <h2 style="margin-top:25px">Marcadores más probables</h2>
-  <div class="marketgrid">
-   ${model.scores.slice(0,6).map(s=>marketMarkup({name:"Marcador "+s.score,p:s.p})).join("")}
-  </div>
-
-  <h2 style="margin-top:25px">Historial utilizado</h2>
-  <div class="history">
-   ${historyMarkup("Local: últimos partidos",model.hAll)}
-   ${historyMarkup("Visitante: últimos partidos",model.aAll)}
-   ${historyMarkup("Local: condición de local",model.hHome)}
-   ${historyMarkup("Visitante: condición visitante",model.aAway)}
-  </div>
-
-  <div class="note">
-   El modelo actual utiliza distribución Poisson aplicada a goles y promedios de los historiales recuperados. No dispone todavía de datos estructurados suficientes para calcular córneres, tarjetas, remates o faltas. Tampoco incorpora cuotas ni calcula valor esperado. La probabilidad es una estimación y no garantiza resultados.
-  </div>`;
+function sameLocalDay(dateA, dateB) {
+  return dateA.getFullYear() === dateB.getFullYear() &&
+         dateA.getMonth() === dateB.getMonth() &&
+         dateA.getDate() === dateB.getDate();
 }
 
-async function analyze(match){
- selectedMatch=match;
- $("listScreen").classList.add("hidden");
- $("analysisScreen").classList.remove("hidden");
- $("analysisContent").innerHTML='<div class="loading">Consultando los últimos partidos de ambos equipos y ejecutando el motor estadístico...</div>';
- $("analysisLeague").textContent=match.league;
- $("analysisDate").textContent=dateText(match.date);
- $("homeName").textContent=match.home.name;
- $("awayName").textContent=match.away.name;
- $("homeLogo").src=match.home.logo||"";
- $("awayLogo").src=match.away.logo||"";
- window.scrollTo({top:0,behavior:"smooth"});
+function getFilteredMatches() {
+  const filter = filterSelect.value;
+  const now = new Date();
 
- try{
-  const league=$("league").value;
-  const url=API+"/api/analyze?league="+encodeURIComponent(league)+
-   "&matchId="+encodeURIComponent(match.id);
-  const response=await fetch(url);
-  const data=await response.json();
-  if(!response.ok||!data.ok)throw new Error(data.error||"No se pudo analizar el partido.");
-  showAnalysis(data);
- }catch(error){
-  $("analysisContent").innerHTML=`<div class="empty error">${error.message}</div>`;
- }
+  let matches = [...allMatches];
+
+  if (filter === "today") {
+    matches = matches.filter(match =>
+      match.date && sameLocalDay(new Date(match.date), now)
+    );
+  }
+
+  if (filter === "upcoming") {
+    matches = matches.filter(match =>
+      !match.completed &&
+      match.date &&
+      new Date(match.date) >= now
+    );
+  }
+
+  if (filter === "live") {
+    matches = matches.filter(match =>
+      match.status &&
+      match.status.state === "in"
+    );
+  }
+
+  if (filter === "finished") {
+    matches = matches.filter(match => match.completed);
+  }
+
+  if (sortSelect.value === "recent") {
+    matches.sort((a,b) =>
+      new Date(b.date) - new Date(a.date)
+    );
+  } else {
+    matches.sort((a,b) =>
+      new Date(a.date) - new Date(b.date)
+    );
+  }
+
+  return matches;
 }
 
-$("league").addEventListener("change",loadMatches);
-$("filter").addEventListener("change",renderMatches);
-$("reload").addEventListener("click",loadMatches);
-$("back").addEventListener("click",()=>{
- $("analysisScreen").classList.add("hidden");
- $("listScreen").classList.remove("hidden");
- window.scrollTo({top:0,behavior:"smooth"});
+function formatDate(dateString) {
+  if (!dateString) return "Fecha no disponible";
+
+  return new Intl.DateTimeFormat("es-CO", {
+    weekday: "short",
+    day: "2-digit",
+    month: "short",
+    hour: "2-digit",
+    minute: "2-digit"
+  }).format(new Date(dateString));
+}
+
+function matchStatus(match) {
+  if (match.status?.state === "in") {
+    return '<span class="live">● EN DIRECTO</span>';
+  }
+
+  if (match.completed) return "FINALIZADO";
+
+  return "PROGRAMADO";
+}
+
+function teamLogo(team) {
+  if (!team.logo) return "";
+
+  return `<img src="${escapeHTML(team.logo)}"
+    alt="" loading="lazy"
+    onerror="this.style.display='none'">`;
+}
+
+function renderMatches() {
+  const matches = getFilteredMatches();
+
+  $("matchCount").textContent =
+    matches.length + " partidos";
+
+  if (!matches.length) {
+    showMessage(
+      "No hay partidos disponibles para este filtro en la competición seleccionada."
+    );
+    return;
+  }
+
+  matchContainer.innerHTML = "";
+
+  matches.forEach(match => {
+    const card = document.createElement("article");
+    card.className = "match-card";
+
+    const score = match.completed ||
+                  match.status?.state === "in"
+      ? `<div class="score">${match.home.score ?? "-"} : ${match.away.score ?? "-"}</div>`
+      : '<div class="vs">VS</div>';
+
+    card.innerHTML = `
+      <div class="match-meta">
+        <span>${formatDate(match.date)}</span>
+        <span>${matchStatus(match)}</span>
+      </div>
+
+      <div class="team-line">
+        <div class="team">
+          ${teamLogo(match.home)}
+          <span>${escapeHTML(match.home.name)}</span>
+        </div>
+
+        ${score}
+
+        <div class="team away">
+          <span>${escapeHTML(match.away.name)}</span>
+          ${teamLogo(match.away)}
+        </div>
+      </div>
+
+      <div class="card-bottom">
+        <span>${escapeHTML(selectedCompetition)}</span>
+        <strong>VER ANÁLISIS →</strong>
+      </div>
+    `;
+
+    card.addEventListener("click", () =>
+      openAnalysis(match)
+    );
+
+    matchContainer.appendChild(card);
+  });
+}
+
+function showMessage(message, isError = false) {
+  matchContainer.innerHTML = `
+    <div class="${isError ? "error" : "empty"}"
+         style="grid-column:1/-1">
+      ${escapeHTML(message)}
+    </div>
+  `;
+}
+
+/* =========================================================
+   ESCAPAR TEXTO
+========================================================= */
+
+function escapeHTML(value) {
+  return String(value ?? "").replace(/[&<>"']/g, char => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#039;"
+  })[char]);
+}
+
+/* =========================================================
+   ABRIR ANÁLISIS DEL PARTIDO
+========================================================= */
+
+async function openAnalysis(match) {
+  selectedMatch = match;
+
+  $("analysisSection").classList.remove("hidden");
+
+  $("analysisCompetition").textContent =
+    selectedCompetition + " · " +
+    formatDate(match.date);
+
+  $("analysisContent").innerHTML =
+    '<div class="loading">Analizando el rendimiento histórico de ambos equipos...</div>';
+
+  $("analysisSection").scrollIntoView({
+    behavior: "smooth",
+    block: "start"
+  });
+
+  try {
+    const data = await apiRequest(
+      "/api/analyze?league=" +
+      encodeURIComponent(selectedLeague) +
+      "&matchId=" +
+      encodeURIComponent(match.id)
+    );
+
+    renderAnalysis(data);
+
+  } catch (error) {
+    $("analysisContent").innerHTML = `
+      <div class="error">
+        No se pudo generar el análisis.<br><br>
+        ${escapeHTML(error.message)}
+      </div>
+    `;
+  }
+}
+
+/* =========================================================
+   MOTOR ESTADÍSTICO: DISTRIBUCIÓN DE POISSON
+========================================================= */
+
+function factorial(n) {
+  if (n <= 1) return 1;
+
+  let result = 1;
+
+  for (let i = 2; i <= n; i++) {
+    result *= i;
+  }
+
+  return result;
+}
+
+function poisson(lambda, goals) {
+  if (!Number.isFinite(lambda) || lambda < 0) return 0;
+
+  return (
+    Math.exp(-lambda) *
+    Math.pow(lambda, goals) /
+    factorial(goals)
+  );
+}
+
+function clamp(value, min, max) {
+  return Math.max(min, Math.min(max, value));
+}
+
+function calculateProbabilities(homeStats, awayStats) {
+  const homeN = homeStats.total;
+  const awayN = awayStats.total;
+
+  if (homeN < 5 || awayN < 5) {
+    return null;
+  }
+
+  /*
+    Estimación simplificada:
+    combina promedio ofensivo de cada equipo
+    con promedio defensivo del rival.
+    Incorpora una ventaja moderada de localía.
+  */
+
+  const homeAttack = homeStats.averageGoalsFor;
+  const homeDefense = homeStats.averageGoalsAgainst;
+
+  const awayAttack = awayStats.averageGoalsFor;
+  const awayDefense = awayStats.averageGoalsAgainst;
+
+  const homeLambda = clamp(
+    (homeAttack * 0.55 + awayDefense * 0.45) * 1.10,
+    0.15,
+    4.5
+  );
+
+  const awayLambda = clamp(
+    (awayAttack * 0.55 + homeDefense * 0.45) * 0.92,
+    0.15,
+    4.5
+  );
+
+  let homeWin = 0;
+  let draw = 0;
+  let awayWin = 0;
+  let over25 = 0;
+  let under25 = 0;
+  let btts = 0;
+
+  const scorelines = [];
+
+  for (let h = 0; h <= 8; h++) {
+    for (let a = 0; a <= 8; a++) {
+      const probability =
+        poisson(homeLambda, h) *
+        poisson(awayLambda, a);
+
+      if (h > a) homeWin += probability;
+      else if (h === a) draw += probability;
+      else awayWin += probability;
+
+      if (h + a >= 3) over25 += probability;
+      else under25 += probability;
+
+      if (h > 0 && a > 0) btts += probability;
+
+      scorelines.push({
+        home: h,
+        away: a,
+        probability
+      });
+    }
+  }
+
+  const total = homeWin + draw + awayWin;
+
+  homeWin /= total;
+  draw /= total;
+  awayWin /= total;
+
+  scorelines.sort((a,b) =>
+    b.probability - a.probability
+  );
+
+  return {
+    homeLambda,
+    awayLambda,
+
+    homeWin: homeWin * 100,
+    draw: draw * 100,
+    awayWin: awayWin * 100,
+
+    over25: over25 * 100,
+    under25: under25 * 100,
+    btts: btts * 100,
+
+    doubleChanceHome: (homeWin + draw) * 100,
+    doubleChanceAway: (awayWin + draw) * 100,
+
+    scorelines: scorelines.slice(0,5)
+  };
+}
+
+/* =========================================================
+   RENDERIZAR ANÁLISIS
+========================================================= */
+
+function renderAnalysis(data) {
+  const match = data.match;
+  const home = data.homeStats;
+  const away = data.awayStats;
+
+  const sufficient =
+    home.total >= 5 &&
+    away.total >= 5;
+
+  const probabilities = sufficient
+    ? calculateProbabilities(home, away)
+    : null;
+
+  const quality = data.dataQuality || {};
+
+  let html = `
+    <div class="match-title">
+      <div class="big-team">
+        ${teamLogo(match.home)}
+        ${escapeHTML(match.home.name)}
+      </div>
+
+      <div class="vs-large">VS</div>
+
+      <div class="big-team">
+        ${teamLogo(match.away)}
+        ${escapeHTML(match.away.name)}
+      </div>
+    </div>
+
+    <div class="stat-grid">
+      <div class="stat-box">
+        <small>Partidos local analizados</small>
+        <strong>${home.total}</strong>
+      </div>
+
+      <div class="stat-box">
+        <small>Partidos visitante analizados</small>
+        <strong>${away.total}</strong>
+      </div>
+
+      <div class="stat-box">
+        <small>Goles promedio local</small>
+        <strong>${home.averageGoalsFor}</strong>
+      </div>
+
+      <div class="stat-box">
+        <small>Goles promedio visitante</small>
+        <strong>${away.averageGoalsFor}</strong>
+      </div>
+    </div>
+
+    <h3 class="subheading">Rendimiento histórico</h3>
+
+    <div class="two-cols">
+      ${renderTeamHistory(match.home.name, home)}
+      ${renderTeamHistory(match.away.name, away)}
+    </div>
+  `;
+
+  if (probabilities) {
+    html += renderProbabilitySection(probabilities, match);
+  } else {
+    html += `
+      <div class="warning">
+        El historial disponible no alcanza el mínimo de cinco partidos
+        por equipo. No se generan probabilidades ni recomendaciones
+        automáticas con una muestra insuficiente.
+        <br><br>
+        Local: ${home.total} partidos. Visitante: ${away.total} partidos.
+      </div>
+    `;
+  }
+
+  html += `
+    <h3 class="subheading">Cobertura estadística</h3>
+
+    <div class="stat-grid">
+      <div class="stat-box">
+        <small>Goles a favor local</small>
+        <strong>${home.goalsFor}</strong>
+      </div>
+      <div class="stat-box">
+        <small>Goles recibidos local</small>
+        <strong>${home.goalsAgainst}</strong>
+      </div>
+      <div class="stat-box">
+        <small>Goles a favor visitante</small>
+        <strong>${away.goalsFor}</strong>
+      </div>
+      <div class="stat-box">
+        <small>Goles recibidos visitante</small>
+        <strong>${away.goalsAgainst}</strong>
+      </div>
+    </div>
+
+    <div class="warning">
+      Los datos de córneres, tarjetas, remates y faltas no se encuentran
+      incluidos en el historial que entrega este Worker. No se calculan
+      ni se inventan esos mercados.
+    </div>
+
+    <p class="disclaimer">
+      Fuente de calendario e historial: ESPN. Estimaciones de goles:
+      modelo Poisson simplificado calculado en el navegador a partir de
+      los promedios históricos disponibles. No incorpora alineaciones,
+      lesiones, cuotas, fuerza de calendario ni estadísticas avanzadas.
+      Las estimaciones no garantizan resultados.
+    </p>
+  `;
+
+  $("analysisContent").innerHTML = html;
+}
+
+/* =========================================================
+   HISTORIAL DE EQUIPOS
+========================================================= */
+
+function renderTeamHistory(name, stats) {
+  const rows = (stats.matches || []).slice(0,10);
+
+  const results = rows.map(item => `
+    <div class="history-row">
+      <span>${escapeHTML(item.opponent)}</span>
+      <strong>${item.goalsFor} - ${item.goalsAgainst}</strong>
+      <span class="result-${item.result}">${item.result}</span>
+    </div>
+  `).join("");
+
+  return `
+    <div class="history">
+      <h4>${escapeHTML(name)} · Últimos ${rows.length} partidos</h4>
+
+      <div class="history-row">
+        <span>Victorias</span>
+        <strong>${stats.wins}</strong>
+        <span class="result-G">G</span>
+      </div>
+
+      <div class="history-row">
+        <span>Empates</span>
+        <strong>${stats.draws}</strong>
+        <span class="result-E">E</span>
+      </div>
+
+      <div class="history-row">
+        <span>Derrotas</span>
+        <strong>${stats.losses}</strong>
+        <span class="result-P">P</span>
+      </div>
+
+      ${rows.length ? rows.map(item => `
+        <div class="history-row">
+          <span>${escapeHTML(item.opponent)}</span>
+          <strong>${item.goalsFor} - ${item.goalsAgainst}</strong>
+          <span class="result-${item.result}">${item.result}</span>
+        </div>
+      `).join("") : `
+        <div class="history-row">
+          <span>Sin partidos históricos disponibles</span>
+        </div>
+      `}
+    </div>
+  `;
+}
+
+/* =========================================================
+   PROBABILIDADES Y MARCADORES
+========================================================= */
+
+function probabilityCard(title, value) {
+  const rounded = Number(value).toFixed(1);
+
+  return `
+    <div class="prob-card">
+      <small>${title}</small>
+      <strong>${rounded}%</strong>
+      <div class="bar">
+        <span style="width:${clamp(value,0,100)}%"></span>
+      </div>
+    </div>
+  `;
+}
+
+function renderProbabilitySection(p, match) {
+  const top = p.scorelines[0];
+
+  const markets = [
+    {name:"Victoria local",value:p.homeWin},
+    {name:"Empate",value:p.draw},
+    {name:"Victoria visitante",value:p.awayWin},
+    {name:"Más de 2.5 goles",value:p.over25},
+    {name:"Menos de 2.5 goles",value:p.under25},
+    {name:"Ambos equipos marcan",value:p.btts},
+    {name:"Doble oportunidad 1X",value:p.doubleChanceHome},
+    {name:"Doble oportunidad X2",value:p.doubleChanceAway}
+  ];
+
+  const best = [...markets]
+    .sort((a,b) => b.value - a.value)[0];
+
+  const scoreHTML = p.scorelines.map(item => `
+    <div class="prob-card">
+      <small>Marcador estimado</small>
+      <strong>${item.home} - ${item.away}</strong>
+      <div class="bar">
+        <span style="width:${Math.min(100,item.probability*100)}%"></span>
+      </div>
+      <small>${(item.probability*100).toFixed(1)}%</small>
+    </div>
+  `).join("");
+
+  return `
+    <h3 class="subheading">Probabilidades estimadas · 1X2</h3>
+
+    <div class="prob-grid">
+      ${probabilityCard("Victoria local",p.homeWin)}
+      ${probabilityCard("Empate",p.draw)}
+      ${probabilityCard("Victoria visitante",p.awayWin)}
+    </div>
+
+    <h3 class="subheading">Mercados de goles</h3>
+
+    <div class="prob-grid">
+      ${probabilityCard("Más de 2.5 goles",p.over25)}
+      ${probabilityCard("Menos de 2.5 goles",p.under25)}
+      ${probabilityCard("Ambos marcan",p.btts)}
+    </div>
+
+    <h3 class="subheading">Doble oportunidad</h3>
+
+    <div class="prob-grid">
+      ${probabilityCard("Local o empate (1X)",p.doubleChanceHome)}
+      ${probabilityCard("Visitante o empate (X2)",p.doubleChanceAway)}
+      <div class="prob-card">
+        <small>Goles esperados por el modelo</small>
+        <strong>${(p.homeLambda+p.awayLambda).toFixed(2)}</strong>
+        <small>Local ${p.homeLambda.toFixed(2)} · Visitante ${p.awayLambda.toFixed(2)}</small>
+      </div>
+    </div>
+
+    <h3 class="subheading">Marcadores con mayor probabilidad</h3>
+
+    <div class="prob-grid">
+      ${scoreHTML}
+    </div>
+
+    <div class="recommendation">
+      <h4>Mercado con mayor probabilidad estimada</h4>
+      <p>
+        ${escapeHTML(best.name)}:
+        <strong>${best.value.toFixed(1)}%</strong>.
+        <br>
+        Marcador individual más probable:
+        <strong>${top.home} - ${top.away}</strong>.
+        <br><br>
+        Esta selección representa el porcentaje más alto entre los
+        mercados calculados. No equivale a una apuesta rentable:
+        para valorar rentabilidad se necesitan las cuotas reales
+        del operador y comparar la probabilidad implícita.
+      </p>
+    </div>
+  `;
+}
+
+/* =========================================================
+   EVENTOS DE INTERFAZ
+========================================================= */
+
+leagueSelect.addEventListener("change", async () => {
+  selectedLeague = leagueSelect.value;
+  await loadMatches();
 });
 
-if(API.includes("REEMPLAZA-ESTA-DIRECCION")){
- $("connection").textContent="Falta configurar el Worker";
- $("matchList").innerHTML='<div class="empty">Pega la dirección de tu Worker en la constante API del código.</div>';
-}else{
- loadMatches();
+filterSelect.addEventListener("change", renderMatches);
+sortSelect.addEventListener("change", renderMatches);
+
+$("refreshBtn").addEventListener("click", loadMatches);
+
+$("backBtn").addEventListener("click", () => {
+  $("analysisSection").classList.add("hidden");
+
+  window.scrollTo({
+    top: 0,
+    behavior: "smooth"
+  });
+});
+
+/* =========================================================
+   INICIO
+========================================================= */
+
+async function init() {
+  await checkConnection();
+  await loadCompetitions();
 }
+
+init();
 </script>
+
 </body>
 </html>
