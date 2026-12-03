@@ -300,11 +300,10 @@ footer{
     </div>
 
     <div class="premium-panel" id="premiumPanel">
-      <h3>Combinada premium · 5 selecciones</h3>
+      <h3>Combinada premium</h3>
       <p class="premium-note">
-        Una sola combinada con cinco partidos diferentes. Las selecciones
-        se ordenan por probabilidad estimada y calidad del historial.
-        No se completan cupos con datos insuficientes.
+        Pronóstico combinado a partir de los partidos del día,
+        las probabilidades estadísticas y el historial disponible.
       </p>
 
       <div id="premiumSelections" class="premium-list">
@@ -360,7 +359,6 @@ footer{
       <h3 id="matchHeading">Partidos disponibles</h3>
       <span class="count" id="matchCount">0 partidos</span>
     </div>
-
     <div id="matchContainer" class="match-grid">
       <div class="loading">Cargando calendario deportivo...</div>
     </div>
@@ -374,7 +372,6 @@ footer{
       </div>
       <button class="back" id="backBtn">← Volver a partidos</button>
     </div>
-
     <div class="analysis-body" id="analysisContent">
       <div class="loading">Analizando historial de los equipos...</div>
     </div>
@@ -399,7 +396,7 @@ footer{
 
 const API = "https://dealbapredicciones.rocadevi996.workers.dev";
 const PAYMENTS_API = "https://dealbapagos.rocadevi996.workers.dev";
-const DAILY_PAYMENT_KEY = "dealba_daily_pending_v1";
+const DAILY_PAYMENT_KEY = "dealba_pending_payment";
 const DAILY_PRICE_COP = 1500;
 
 const $ = id => document.getElementById(id);
@@ -552,8 +549,8 @@ async function loadMatches() {
 
 function sameLocalDay(dateA, dateB) {
   return dateA.getFullYear() === dateB.getFullYear() &&
-    dateA.getMonth() === dateB.getMonth() &&
-    dateA.getDate() === dateB.getDate();
+         dateA.getMonth() === dateB.getMonth() &&
+         dateA.getDate() === dateB.getDate();
 }
 
 function getFilteredMatches() {
@@ -578,7 +575,8 @@ function getFilteredMatches() {
 
   if (filter === "live") {
     matches = matches.filter(match =>
-      match.status && match.status.state === "in"
+      match.status &&
+      match.status.state === "in"
     );
   }
 
@@ -587,11 +585,11 @@ function getFilteredMatches() {
   }
 
   if (sortSelect.value === "recent") {
-    matches.sort((a, b) =>
+    matches.sort((a,b) =>
       new Date(b.date) - new Date(a.date)
     );
   } else {
-    matches.sort((a, b) =>
+    matches.sort((a,b) =>
       new Date(a.date) - new Date(b.date)
     );
   }
@@ -632,7 +630,8 @@ function teamLogo(team) {
 function renderMatches() {
   const matches = getFilteredMatches();
 
-  $("matchCount").textContent = matches.length + " partidos";
+  $("matchCount").textContent =
+    matches.length + " partidos";
 
   if (!matches.length) {
     showMessage(
@@ -648,7 +647,7 @@ function renderMatches() {
     card.className = "match-card";
 
     const score = match.completed ||
-      match.status?.state === "in"
+                  match.status?.state === "in"
       ? `<div class="score">${match.home.score ?? "-"} : ${match.away.score ?? "-"}</div>`
       : '<div class="vs">VS</div>';
 
@@ -719,7 +718,8 @@ async function openAnalysis(match) {
   $("analysisSection").classList.remove("hidden");
 
   $("analysisCompetition").textContent =
-    selectedCompetition + " · " + formatDate(match.date);
+    selectedCompetition + " · " +
+    formatDate(match.date);
 
   $("analysisContent").innerHTML =
     '<div class="loading">Analizando el rendimiento histórico de ambos equipos...</div>';
@@ -789,6 +789,7 @@ function calculateProbabilities(homeStats, awayStats) {
 
   const homeAttack = homeStats.averageGoalsFor;
   const homeDefense = homeStats.averageGoalsAgainst;
+
   const awayAttack = awayStats.averageGoalsFor;
   const awayDefense = awayStats.averageGoalsAgainst;
 
@@ -842,22 +843,26 @@ function calculateProbabilities(homeStats, awayStats) {
   draw /= total;
   awayWin /= total;
 
-  scorelines.sort((a, b) =>
+  scorelines.sort((a,b) =>
     b.probability - a.probability
   );
 
   return {
     homeLambda,
     awayLambda,
+
     homeWin: homeWin * 100,
     draw: draw * 100,
     awayWin: awayWin * 100,
+
     over25: over25 * 100,
     under25: under25 * 100,
     btts: btts * 100,
+
     doubleChanceHome: (homeWin + draw) * 100,
     doubleChanceAway: (awayWin + draw) * 100,
-    scorelines: scorelines.slice(0, 5)
+
+    scorelines: scorelines.slice(0,5)
   };
 }
 
@@ -982,7 +987,7 @@ function renderAnalysis(data) {
 ========================================================= */
 
 function renderTeamHistory(name, stats) {
-  const rows = (stats.matches || []).slice(0, 10);
+  const rows = (stats.matches || []).slice(0,10);
 
   return `
     <div class="history">
@@ -1033,7 +1038,7 @@ function probabilityCard(title, value) {
       <small>${title}</small>
       <strong>${rounded}%</strong>
       <div class="bar">
-        <span style="width:${clamp(value, 0, 100)}%"></span>
+        <span style="width:${clamp(value,0,100)}%"></span>
       </div>
     </div>
   `;
@@ -1043,27 +1048,27 @@ function renderProbabilitySection(p, match) {
   const top = p.scorelines[0];
 
   const markets = [
-    { name: "Victoria local", value: p.homeWin },
-    { name: "Empate", value: p.draw },
-    { name: "Victoria visitante", value: p.awayWin },
-    { name: "Más de 2.5 goles", value: p.over25 },
-    { name: "Menos de 2.5 goles", value: p.under25 },
-    { name: "Ambos equipos marcan", value: p.btts },
-    { name: "Doble oportunidad 1X", value: p.doubleChanceHome },
-    { name: "Doble oportunidad X2", value: p.doubleChanceAway }
+    {name:"Victoria local",value:p.homeWin},
+    {name:"Empate",value:p.draw},
+    {name:"Victoria visitante",value:p.awayWin},
+    {name:"Más de 2.5 goles",value:p.over25},
+    {name:"Menos de 2.5 goles",value:p.under25},
+    {name:"Ambos equipos marcan",value:p.btts},
+    {name:"Doble oportunidad 1X",value:p.doubleChanceHome},
+    {name:"Doble oportunidad X2",value:p.doubleChanceAway}
   ];
 
   const best = [...markets]
-    .sort((a, b) => b.value - a.value)[0];
+    .sort((a,b) => b.value - a.value)[0];
 
   const scoreHTML = p.scorelines.map(item => `
     <div class="prob-card">
       <small>Marcador estimado</small>
       <strong>${item.home} - ${item.away}</strong>
       <div class="bar">
-        <span style="width:${Math.min(100, item.probability * 100)}%"></span>
+        <span style="width:${Math.min(100,item.probability*100)}%"></span>
       </div>
-      <small>${(item.probability * 100).toFixed(1)}%</small>
+      <small>${(item.probability*100).toFixed(1)}%</small>
     </div>
   `).join("");
 
@@ -1071,27 +1076,27 @@ function renderProbabilitySection(p, match) {
     <h3 class="subheading">Probabilidades estimadas · 1X2</h3>
 
     <div class="prob-grid">
-      ${probabilityCard("Victoria local", p.homeWin)}
-      ${probabilityCard("Empate", p.draw)}
-      ${probabilityCard("Victoria visitante", p.awayWin)}
+      ${probabilityCard("Victoria local",p.homeWin)}
+      ${probabilityCard("Empate",p.draw)}
+      ${probabilityCard("Victoria visitante",p.awayWin)}
     </div>
 
     <h3 class="subheading">Mercados de goles</h3>
 
     <div class="prob-grid">
-      ${probabilityCard("Más de 2.5 goles", p.over25)}
-      ${probabilityCard("Menos de 2.5 goles", p.under25)}
-      ${probabilityCard("Ambos marcan", p.btts)}
+      ${probabilityCard("Más de 2.5 goles",p.over25)}
+      ${probabilityCard("Menos de 2.5 goles",p.under25)}
+      ${probabilityCard("Ambos equipos marcan",p.btts)}
     </div>
 
     <h3 class="subheading">Doble oportunidad</h3>
 
     <div class="prob-grid">
-      ${probabilityCard("Local o empate (1X)", p.doubleChanceHome)}
-      ${probabilityCard("Visitante o empate (X2)", p.doubleChanceAway)}
+      ${probabilityCard("Local o empate (1X)",p.doubleChanceHome)}
+      ${probabilityCard("Visitante o empate (X2)",p.doubleChanceAway)}
       <div class="prob-card">
         <small>Goles esperados por el modelo</small>
-        <strong>${(p.homeLambda + p.awayLambda).toFixed(2)}</strong>
+        <strong>${(p.homeLambda+p.awayLambda).toFixed(2)}</strong>
         <small>Local ${p.homeLambda.toFixed(2)} · Visitante ${p.awayLambda.toFixed(2)}</small>
       </div>
     </div>
@@ -1140,13 +1145,13 @@ function renderDaily(data) {
     : [];
 
   $("dailyDate").textContent =
-    `Fecha Colombia: ${data.date} · ${data.totalMatches || 0} partidos · ${data.analyzedMatches || 0} analizados`;
+    `Fecha Colombia: ${data.date} · ${data.upcomingMatches || 0} partidos programados · ${data.analyzedMatches || 0} analizados`;
 
   const list = $("dailyMatches");
 
-  if (!data.matches?.length) {
+  if (!Array.isArray(data.matches) || data.matches.length === 0) {
     list.innerHTML =
-      '<div class="daily-message">No hay partidos con historial suficiente para mostrar análisis en esta fecha.</div>';
+      '<div class="daily-message">No se encontraron partidos programados en las competiciones consultadas para esta fecha.</div>';
   } else {
     list.innerHTML = data.matches.map(item => {
       const m = item.match;
@@ -1160,23 +1165,14 @@ function renderDaily(data) {
           }).format(new Date(m.date))
         : "Hora por confirmar";
 
-      const home = escapeHTML(m.home.name);
-      const away = escapeHTML(m.away.name);
-      const pct = value => `${Number(value).toFixed(1)}%`;
+      const home = escapeHTML(m.home?.name || "Equipo local");
+      const away = escapeHTML(m.away?.name || "Equipo visitante");
 
-      return `
-        <article class="daily-card"
-          data-league="${escapeHTML(item.league)}"
-          data-match="${escapeHTML(m.id)}">
+      const pct = value =>
+        `${Number(value).toFixed(1)}%`;
 
-          <small>${escapeHTML(item.competition)} · ${dt} (Colombia)</small>
-          <h4>${home} vs ${away}</h4>
-
-          <small>
-            Historial: ${item.homeMatches} local ·
-            ${item.awayMatches} visitante
-          </small>
-
+      const statistics = p
+        ? `
           <div class="daily-probs">
             <span class="daily-chip">1 <b>${pct(p.homeWin)}</b></span>
             <span class="daily-chip">X <b>${pct(p.draw)}</b></span>
@@ -1185,17 +1181,32 @@ function renderDaily(data) {
             <span class="daily-chip">-2.5 <b>${pct(p.under25)}</b></span>
             <span class="daily-chip">BTTS <b>${pct(p.btts)}</b></span>
           </div>
+          <small>Historial: ${item.homeMatches || 0} partidos local · ${item.awayMatches || 0} visitante</small>
+          <small>${item.bestMarket
+            ? `Mercado destacado: ${escapeHTML(item.bestMarket.name)} (${pct(item.bestMarket.probability)})`
+            : "Partido analizado; no hay un mercado que supere el filtro premium."}</small>
+        `
+        : `
+          <div class="daily-probs">
+            <span class="daily-chip">Análisis estadístico no disponible</span>
+          </div>
+          <small>El partido aparece en el calendario. No hay historial suficiente para calcular probabilidades fiables.</small>
+        `;
 
-          <small>
-            ${item.bestMarket
-              ? `Mayor mercado: ${escapeHTML(item.bestMarket.name)} (${pct(item.bestMarket.probability)})`
-              : "Sin mercado que supere el filtro premium"}
-          </small>
+      return `
+        <article class="daily-card"
+          data-league="${escapeHTML(item.league)}"
+          data-match="${escapeHTML(m.id)}">
+
+          <small>${escapeHTML(item.competition || "Competición")} · ${dt} (Colombia)</small>
+          <h4>${home} vs ${away}</h4>
+          ${statistics}
+          <small class="daily-open-hint">Haz clic para consultar el partido</small>
         </article>
       `;
     }).join("");
 
-    list.querySelectorAll(".daily-card").forEach(card =>
+    list.querySelectorAll(".daily-card").forEach(card => {
       card.addEventListener("click", async () => {
         const league = card.dataset.league;
         const matchId = card.dataset.match;
@@ -1213,8 +1224,8 @@ function renderDaily(data) {
         );
 
         if (match) openAnalysis(match);
-      })
-    );
+      });
+    });
   }
 
   renderDailyPremium();
@@ -1230,40 +1241,30 @@ function renderDailyPremium() {
     return;
   }
 
-  if (dailySelections.length) {
+  if (dailySelections.length > 0) {
     target.innerHTML = dailySelections.map((pick, index) => `
       <div class="premium-pick">
         <span class="pick-number">${index + 1}</span>
-
         <span>
-          <b>${escapeHTML(pick.home)} vs ${escapeHTML(pick.away)}</b>
-          <br>
-          ${escapeHTML(pick.competition)} · ${escapeHTML(pick.market)}
-          <br>
-          <small>${escapeHTML(
-            pick.rationale || "Modelo estadístico e historial disponible"
-          )}</small>
+          <b>${escapeHTML(pick.home)} vs ${escapeHTML(pick.away)}</b><br>
+          ${escapeHTML(pick.competition)} · ${escapeHTML(pick.market)}<br>
+          <small>${escapeHTML(pick.rationale || "Análisis estadístico e historial disponible")}</small>
         </span>
-
-        <span class="pick-prob">
-          ${Number(pick.probability).toFixed(1)}%
-        </span>
+        <span class="pick-prob">${Number(pick.probability).toFixed(1)}%</span>
       </div>
     `).join("");
   } else {
     target.innerHTML =
-      '<div class="daily-message">No hay selecciones que cumplan los criterios estadísticos.</div>';
+      '<div class="daily-message">Todavía no hay mercados que cumplan los criterios estadísticos para la combinada.</div>';
   }
 
-  const enough =
-    dailySelections.length === 5 &&
-    dailyData?.enoughSelections;
+  const available = dailySelections.length >= 2;
 
-  button.disabled = !enough;
+  button.disabled = !available;
 
-  $("premiumStatus").textContent = enough
-    ? "Cinco partidos distintos cumplen el filtro."
-    : "No hay cinco selecciones fiables; el pago permanece deshabilitado.";
+  $("premiumStatus").textContent = available
+    ? "Combinada disponible para desbloquear."
+    : "Se necesitan al menos dos partidos con mercados estadísticos fiables.";
 }
 
 async function loadDaily() {
@@ -1283,28 +1284,24 @@ async function loadDaily() {
     renderDaily(data);
 
   } catch (error) {
-    $("dailyMatches").innerHTML = `
-      <div class="daily-message">
-        No fue posible cargar el análisis global:
-        ${escapeHTML(error.message)}
-      </div>
-    `;
+    $("dailyMatches").innerHTML =
+      `<div class="daily-message">No fue posible cargar el análisis global: ${escapeHTML(error.message)}</div>`;
 
     $("premiumSelections").innerHTML =
       '<div class="daily-message">No se puede generar la combinada sin datos verificados.</div>';
 
-    $("premiumStatus").textContent = "Análisis no disponible.";
+    $("premiumStatus").textContent =
+      "Análisis no disponible.";
   }
 }
 
 /* =========================================================
-   INICIAR PAGO DE LA COMBINADA DIARIA
-   NO MODIFICA EL WORKER DE WOMPI
+   PAGOS — SE CONSERVA EL WORKER DE WOMPI
 ========================================================= */
 
 async function startDailyPurchase() {
-  if (!dailyData?.enoughSelections || dailySelections.length !== 5) {
-    alert("No hay cinco selecciones que cumplan los criterios.");
+  if (!dailyData || dailySelections.length < 2) {
+    alert("Todavía no hay suficientes selecciones fiables para construir la combinada.");
     return;
   }
 
@@ -1324,7 +1321,7 @@ async function startDailyPurchase() {
           league: "DAILY",
           matchId: "DAILY-" + dailyData.date,
           home: "Combinada diaria",
-          away: "5 selecciones",
+          away: "Selecciones disponibles",
           competition: "Pronóstico premium diario"
         })
       }
@@ -1386,10 +1383,6 @@ async function startDailyPurchase() {
   }
 }
 
-/* =========================================================
-   VERIFICAR PAGO Y DESBLOQUEAR COMBINADA
-========================================================= */
-
 async function resumeDailyPayment() {
   const raw = localStorage.getItem(DAILY_PAYMENT_KEY);
 
@@ -1413,17 +1406,18 @@ async function resumeDailyPayment() {
 
   for (let i = 0; i < 90; i++) {
     try {
-      const response = await fetch(
+      const res = await fetch(
         PAYMENTS_API +
         "/api/payments/status?token=" +
         encodeURIComponent(pending.token)
       );
 
-      const data = await response.json();
+      const data = await res.json();
 
+      // Se conserva la validación estricta de aprobación.
       if (
-        data.paid === true ||
-        data.approved === true ||
+        data.success === true &&
+        data.approved === true &&
         data.status === "APPROVED"
       ) {
         dailySelections = pending.dailySelections;
@@ -1431,35 +1425,24 @@ async function resumeDailyPayment() {
 
         localStorage.removeItem(DAILY_PAYMENT_KEY);
 
-        const output = $("premiumUnlocked");
-        output.classList.remove("hidden");
+        const out = $("premiumUnlocked");
+        out.classList.remove("hidden");
 
-        output.innerHTML = `
-          <h3>Combinada premium desbloqueada</h3>
-
-          <p class="premium-note">
-            Pago confirmado. Estas son tus cinco selecciones:
-          </p>
-
-          <div class="premium-list">
-            ${dailySelections.map((pick, index) => `
-              <div class="premium-pick">
-                <span class="pick-number">${index + 1}</span>
-
-                <span>
-                  <b>${escapeHTML(pick.home)} vs ${escapeHTML(pick.away)}</b>
-                  <br>
-                  ${escapeHTML(pick.competition)} ·
-                  ${escapeHTML(pick.market)}
-                </span>
-
-                <span class="pick-prob">
-                  ${Number(pick.probability).toFixed(1)}%
-                </span>
-              </div>
-            `).join("")}
-          </div>
-        `;
+        out.innerHTML =
+          '<h3>Combinada premium desbloqueada</h3>' +
+          '<p class="premium-note">Pago confirmado. Estas son las selecciones de tu combinada:</p>' +
+          '<div class="premium-list">' +
+          dailySelections.map((p, i) => `
+            <div class="premium-pick">
+              <span class="pick-number">${i + 1}</span>
+              <span>
+                <b>${escapeHTML(p.home)} vs ${escapeHTML(p.away)}</b><br>
+                ${escapeHTML(p.competition)} · ${escapeHTML(p.market)}
+              </span>
+              <span class="pick-prob">${Number(p.probability).toFixed(1)}%</span>
+            </div>
+          `).join("") +
+          "</div>";
 
         $("premiumStatus").textContent =
           "Pago aprobado y combinada habilitada.";
@@ -1484,7 +1467,7 @@ async function resumeDailyPayment() {
       }
 
     } catch (error) {
-      // Continúa verificando el estado del pago.
+      // Se vuelve a consultar mientras la confirmación esté pendiente.
     }
 
     await new Promise(resolve =>
