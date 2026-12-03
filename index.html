@@ -205,23 +205,6 @@ select{
 }
 .recommendation h4{color:var(--green);margin:0 0 9px}
 .recommendation p{color:#c3d8d1;font-size:13px;line-height:1.6;margin:0}
-
-.premium-box{
-  margin-top:20px;padding:19px;border:1px solid #347c69;
-  background:linear-gradient(135deg,#102a27,#14243a);border-radius:15px
-}
-.premium-box h4{margin:0 0 9px;color:var(--green);font-size:15px}
-.premium-box p{color:#c3d8d1;font-size:13px;line-height:1.6;margin:0 0 14px}
-.premium-box.unlocked{border-color:#19d39b;background:#102a27}
-.premium-price{font-size:22px;font-weight:900;color:#fff;margin:8px 0 14px}
-.premium-button{width:100%;max-width:330px;min-height:48px}
-.payment-notice{
-  margin:18px 0;padding:15px;border:1px solid #705d31;
-  background:#302819;color:#f5d995;border-radius:12px;
-  font-size:13px;line-height:1.6
-}
-.payment-notice.success{border-color:#23634f;background:#102a27;color:#c3d8d1}
-.payment-notice button{margin-top:10px}
 .warning{
   padding:14px;border:1px solid #705d31;
   background:#302819;color:#f5d995;border-radius:12px;
@@ -250,6 +233,25 @@ footer{
   .two-cols{grid-template-columns:1fr}
   .analysis-body{padding:15px}
 }
+
+.daily-section{margin:28px 0 30px;padding:22px;border:1px solid var(--line);border-radius:20px;background:linear-gradient(145deg,#101c2c,#0d1725)}
+.daily-header{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:15px}
+.daily-header h3{margin:0;font-size:19px}.daily-date{font-size:12px;color:var(--muted)}
+.daily-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.daily-card{background:var(--panel2);border:1px solid var(--line);border-radius:13px;padding:15px;cursor:pointer}
+.daily-card:hover{border-color:var(--green)}.daily-card h4{margin:8px 0;font-size:14px}
+.daily-card small{color:var(--muted);font-size:11px}.daily-probs{display:flex;gap:7px;flex-wrap:wrap;margin-top:12px}
+.daily-chip{background:#0b1725;border:1px solid var(--line);border-radius:8px;padding:6px 8px;font-size:11px}
+.daily-chip b{color:var(--green)}.premium-panel{margin-top:20px;padding:18px;border:1px solid #286b58;border-radius:15px;background:#102522}
+.premium-panel h3{margin:0 0 7px;color:var(--green)}.premium-list{display:grid;gap:9px;margin:14px 0}
+.premium-pick{display:grid;grid-template-columns:34px 1fr auto;gap:10px;align-items:center;padding:11px;background:#0b1b1a;border:1px solid #285046;border-radius:10px;font-size:12px}
+.pick-number{width:27px;height:27px;border-radius:50%;display:grid;place-items:center;background:#1b493e;color:#8ff0d0;font-weight:900}
+.pick-prob{font-size:14px;font-weight:900;color:var(--green)}.premium-actions{display:flex;align-items:center;gap:13px;flex-wrap:wrap;margin-top:13px}
+.premium-price{font-size:20px;font-weight:900}.premium-note{font-size:11px;color:#b7c9c4;line-height:1.6}
+.daily-message{padding:16px;border:1px dashed var(--line);border-radius:12px;color:var(--muted);text-align:center}
+@media(max-width:950px){.daily-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.daily-grid{grid-template-columns:1fr}.daily-section{padding:15px}.premium-pick{grid-template-columns:30px 1fr}.pick-prob{grid-column:2}}
+
 </style>
 </head>
 
@@ -281,6 +283,46 @@ footer{
       histórico de cada equipo. Selecciona un encuentro para consultar
       sus estadísticas y estimaciones.
     </p>
+  </section>
+
+  <section class="daily-section" id="dailySection">
+    <div class="daily-header">
+      <div>
+        <div class="eyebrow">PANORAMA GLOBAL</div>
+        <h3>Partidos importantes del día</h3>
+        <div class="daily-date" id="dailyDate">Consultando calendario de todas las competiciones...</div>
+      </div>
+      <button class="btn secondary" id="dailyRefreshBtn">Actualizar análisis diario</button>
+    </div>
+
+    <div id="dailyMatches" class="daily-grid">
+      <div class="daily-message">Cargando partidos y estadísticas...</div>
+    </div>
+
+    <div class="premium-panel" id="premiumPanel">
+      <h3>Combinada premium · 5 selecciones</h3>
+      <p class="premium-note">
+        Una sola combinada con cinco partidos diferentes. Las selecciones
+        se ordenan por probabilidad estimada y calidad del historial.
+        No se completan cupos con datos insuficientes.
+      </p>
+
+      <div id="premiumSelections" class="premium-list">
+        <div class="daily-message">Calculando las selecciones disponibles...</div>
+      </div>
+
+      <div class="premium-actions">
+        <span class="premium-price">$1.500 COP</span>
+        <button class="btn" id="buyDailyBtn" disabled>
+          Desbloquear combinada
+        </button>
+        <span class="premium-note" id="premiumStatus">
+          Esperando el análisis del día.
+        </span>
+      </div>
+
+      <div id="premiumUnlocked" class="hidden"></div>
+    </div>
   </section>
 
   <section class="toolbar">
@@ -318,6 +360,7 @@ footer{
       <h3 id="matchHeading">Partidos disponibles</h3>
       <span class="count" id="matchCount">0 partidos</span>
     </div>
+
     <div id="matchContainer" class="match-grid">
       <div class="loading">Cargando calendario deportivo...</div>
     </div>
@@ -331,12 +374,11 @@ footer{
       </div>
       <button class="back" id="backBtn">← Volver a partidos</button>
     </div>
+
     <div class="analysis-body" id="analysisContent">
       <div class="loading">Analizando historial de los equipos...</div>
     </div>
   </section>
-
-  <div id="paymentNotice" class="payment-notice hidden" role="status"></div>
 
   <div class="disclaimer">
     Las probabilidades son estimaciones estadísticas basadas en los
@@ -357,11 +399,8 @@ footer{
 
 const API = "https://dealbapredicciones.rocadevi996.workers.dev";
 const PAYMENTS_API = "https://dealbapagos.rocadevi996.workers.dev";
-const PAYMENT_STORAGE_KEY = "dealba_pending_payment";
-
-let premiumSuggestion = null;
-let premiumUnlocked = false;
-let paymentCheckInProgress = false;
+const DAILY_PAYMENT_KEY = "dealba_daily_pending_v1";
+const DAILY_PRICE_COP = 1500;
 
 const $ = id => document.getElementById(id);
 
@@ -369,6 +408,9 @@ let allMatches = [];
 let selectedLeague = "";
 let selectedCompetition = "";
 let selectedMatch = null;
+let dailyData = null;
+let dailySelections = [];
+let dailyUnlocked = false;
 
 const leagueSelect = $("leagueSelect");
 const filterSelect = $("filterSelect");
@@ -510,8 +552,8 @@ async function loadMatches() {
 
 function sameLocalDay(dateA, dateB) {
   return dateA.getFullYear() === dateB.getFullYear() &&
-         dateA.getMonth() === dateB.getMonth() &&
-         dateA.getDate() === dateB.getDate();
+    dateA.getMonth() === dateB.getMonth() &&
+    dateA.getDate() === dateB.getDate();
 }
 
 function getFilteredMatches() {
@@ -536,8 +578,7 @@ function getFilteredMatches() {
 
   if (filter === "live") {
     matches = matches.filter(match =>
-      match.status &&
-      match.status.state === "in"
+      match.status && match.status.state === "in"
     );
   }
 
@@ -546,11 +587,11 @@ function getFilteredMatches() {
   }
 
   if (sortSelect.value === "recent") {
-    matches.sort((a,b) =>
+    matches.sort((a, b) =>
       new Date(b.date) - new Date(a.date)
     );
   } else {
-    matches.sort((a,b) =>
+    matches.sort((a, b) =>
       new Date(a.date) - new Date(b.date)
     );
   }
@@ -591,8 +632,7 @@ function teamLogo(team) {
 function renderMatches() {
   const matches = getFilteredMatches();
 
-  $("matchCount").textContent =
-    matches.length + " partidos";
+  $("matchCount").textContent = matches.length + " partidos";
 
   if (!matches.length) {
     showMessage(
@@ -608,7 +648,7 @@ function renderMatches() {
     card.className = "match-card";
 
     const score = match.completed ||
-                  match.status?.state === "in"
+      match.status?.state === "in"
       ? `<div class="score">${match.home.score ?? "-"} : ${match.away.score ?? "-"}</div>`
       : '<div class="vs">VS</div>';
 
@@ -679,8 +719,7 @@ async function openAnalysis(match) {
   $("analysisSection").classList.remove("hidden");
 
   $("analysisCompetition").textContent =
-    selectedCompetition + " · " +
-    formatDate(match.date);
+    selectedCompetition + " · " + formatDate(match.date);
 
   $("analysisContent").innerHTML =
     '<div class="loading">Analizando el rendimiento histórico de ambos equipos...</div>';
@@ -750,7 +789,6 @@ function calculateProbabilities(homeStats, awayStats) {
 
   const homeAttack = homeStats.averageGoalsFor;
   const homeDefense = homeStats.averageGoalsAgainst;
-
   const awayAttack = awayStats.averageGoalsFor;
   const awayDefense = awayStats.averageGoalsAgainst;
 
@@ -804,26 +842,22 @@ function calculateProbabilities(homeStats, awayStats) {
   draw /= total;
   awayWin /= total;
 
-  scorelines.sort((a,b) =>
+  scorelines.sort((a, b) =>
     b.probability - a.probability
   );
 
   return {
     homeLambda,
     awayLambda,
-
     homeWin: homeWin * 100,
     draw: draw * 100,
     awayWin: awayWin * 100,
-
     over25: over25 * 100,
     under25: under25 * 100,
     btts: btts * 100,
-
     doubleChanceHome: (homeWin + draw) * 100,
     doubleChanceAway: (awayWin + draw) * 100,
-
-    scorelines: scorelines.slice(0,5)
+    scorelines: scorelines.slice(0, 5)
   };
 }
 
@@ -843,8 +877,6 @@ function renderAnalysis(data) {
   const probabilities = sufficient
     ? calculateProbabilities(home, away)
     : null;
-
-  const quality = data.dataQuality || {};
 
   let html = `
     <div class="match-title">
@@ -950,15 +982,7 @@ function renderAnalysis(data) {
 ========================================================= */
 
 function renderTeamHistory(name, stats) {
-  const rows = (stats.matches || []).slice(0,10);
-
-  const results = rows.map(item => `
-    <div class="history-row">
-      <span>${escapeHTML(item.opponent)}</span>
-      <strong>${item.goalsFor} - ${item.goalsAgainst}</strong>
-      <span class="result-${item.result}">${item.result}</span>
-    </div>
-  `).join("");
+  const rows = (stats.matches || []).slice(0, 10);
 
   return `
     <div class="history">
@@ -1009,7 +1033,7 @@ function probabilityCard(title, value) {
       <small>${title}</small>
       <strong>${rounded}%</strong>
       <div class="bar">
-        <span style="width:${clamp(value,0,100)}%"></span>
+        <span style="width:${clamp(value, 0, 100)}%"></span>
       </div>
     </div>
   `;
@@ -1019,27 +1043,27 @@ function renderProbabilitySection(p, match) {
   const top = p.scorelines[0];
 
   const markets = [
-    {name:"Victoria local",value:p.homeWin},
-    {name:"Empate",value:p.draw},
-    {name:"Victoria visitante",value:p.awayWin},
-    {name:"Más de 2.5 goles",value:p.over25},
-    {name:"Menos de 2.5 goles",value:p.under25},
-    {name:"Ambos equipos marcan",value:p.btts},
-    {name:"Doble oportunidad 1X",value:p.doubleChanceHome},
-    {name:"Doble oportunidad X2",value:p.doubleChanceAway}
+    { name: "Victoria local", value: p.homeWin },
+    { name: "Empate", value: p.draw },
+    { name: "Victoria visitante", value: p.awayWin },
+    { name: "Más de 2.5 goles", value: p.over25 },
+    { name: "Menos de 2.5 goles", value: p.under25 },
+    { name: "Ambos equipos marcan", value: p.btts },
+    { name: "Doble oportunidad 1X", value: p.doubleChanceHome },
+    { name: "Doble oportunidad X2", value: p.doubleChanceAway }
   ];
 
   const best = [...markets]
-    .sort((a,b) => b.value - a.value)[0];
+    .sort((a, b) => b.value - a.value)[0];
 
   const scoreHTML = p.scorelines.map(item => `
     <div class="prob-card">
       <small>Marcador estimado</small>
       <strong>${item.home} - ${item.away}</strong>
       <div class="bar">
-        <span style="width:${Math.min(100,item.probability*100)}%"></span>
+        <span style="width:${Math.min(100, item.probability * 100)}%"></span>
       </div>
-      <small>${(item.probability*100).toFixed(1)}%</small>
+      <small>${(item.probability * 100).toFixed(1)}%</small>
     </div>
   `).join("");
 
@@ -1047,27 +1071,27 @@ function renderProbabilitySection(p, match) {
     <h3 class="subheading">Probabilidades estimadas · 1X2</h3>
 
     <div class="prob-grid">
-      ${probabilityCard("Victoria local",p.homeWin)}
-      ${probabilityCard("Empate",p.draw)}
-      ${probabilityCard("Victoria visitante",p.awayWin)}
+      ${probabilityCard("Victoria local", p.homeWin)}
+      ${probabilityCard("Empate", p.draw)}
+      ${probabilityCard("Victoria visitante", p.awayWin)}
     </div>
 
     <h3 class="subheading">Mercados de goles</h3>
 
     <div class="prob-grid">
-      ${probabilityCard("Más de 2.5 goles",p.over25)}
-      ${probabilityCard("Menos de 2.5 goles",p.under25)}
-      ${probabilityCard("Ambos marcan",p.btts)}
+      ${probabilityCard("Más de 2.5 goles", p.over25)}
+      ${probabilityCard("Menos de 2.5 goles", p.under25)}
+      ${probabilityCard("Ambos marcan", p.btts)}
     </div>
 
     <h3 class="subheading">Doble oportunidad</h3>
 
     <div class="prob-grid">
-      ${probabilityCard("Local o empate (1X)",p.doubleChanceHome)}
-      ${probabilityCard("Visitante o empate (X2)",p.doubleChanceAway)}
+      ${probabilityCard("Local o empate (1X)", p.doubleChanceHome)}
+      ${probabilityCard("Visitante o empate (X2)", p.doubleChanceAway)}
       <div class="prob-card">
         <small>Goles esperados por el modelo</small>
-        <strong>${(p.homeLambda+p.awayLambda).toFixed(2)}</strong>
+        <strong>${(p.homeLambda + p.awayLambda).toFixed(2)}</strong>
         <small>Local ${p.homeLambda.toFixed(2)} · Visitante ${p.awayLambda.toFixed(2)}</small>
       </div>
     </div>
@@ -1078,81 +1102,215 @@ function renderProbabilitySection(p, match) {
       ${scoreHTML}
     </div>
 
-    ${renderPremiumBox(best, top, match)}
-  `;
-}
-
-/* =========================================================
-   COMPRA Y DESBLOQUEO DE PRONÓSTICO PREMIUM
-========================================================= */
-
-function paymentNotice(message, success = false, withRetry = false) {
-  const box = $("paymentNotice");
-  if (!box) return;
-
-  box.classList.remove("hidden", "success");
-
-  if (success) box.classList.add("success");
-
-  box.innerHTML = `
-    <div>${escapeHTML(message)}</div>
-    ${withRetry ? '<button class="btn secondary" onclick="resumePaymentCheck()">Consultar pago nuevamente</button>' : ""}
-  `;
-}
-
-function renderPremiumBox(best, top, match) {
-  premiumSuggestion = {
-    market: best.name,
-    probability: Number(best.value),
-    score: `${top.home} - ${top.away}`,
-    league: selectedLeague,
-    matchId: String(match.id),
-    home: match.home.name,
-    away: match.away.name,
-    competition: selectedCompetition
-  };
-
-  if (premiumUnlocked) {
-    return `
-      <div class="premium-box unlocked">
-        <h4>Pronóstico premium desbloqueado</h4>
-        <p>
-          <strong>${escapeHTML(best.name)}</strong><br>
-          Probabilidad estimada por el modelo: <strong>${best.value.toFixed(1)}%</strong><br>
-          Marcador individual más probable: <strong>${top.home} - ${top.away}</strong>
-        </p>
-        <p>Estimación estadística, no garantía de acierto. Contrasta siempre la cuota disponible.</p>
-      </div>
-    `;
-  }
-
-  return `
-    <div class="premium-box">
-      <h4>Pronóstico premium</h4>
+    <div class="recommendation">
+      <h4>Mercado con mayor probabilidad estimada</h4>
       <p>
-        Las estadísticas avanzadas, el historial y las probabilidades permanecen gratis.
-        Desbloquea la selección sugerida para este partido con un único pago.
+        ${escapeHTML(best.name)}:
+        <strong>${best.value.toFixed(1)}%</strong>.
+        <br>
+        Marcador individual más probable:
+        <strong>${top.home} - ${top.away}</strong>.
+        <br><br>
+        Esta selección representa el porcentaje más alto entre los
+        mercados calculados. No equivale a una apuesta rentable:
+        para valorar rentabilidad se necesitan las cuotas reales
+        del operador y comparar la probabilidad implícita.
       </p>
-      <div class="premium-price">$1.500 COP</div>
-      <button class="btn premium-button" onclick="startPremiumPurchase()">
-        Desbloquear apuesta sugerida
-      </button>
     </div>
   `;
 }
 
-async function startPremiumPurchase() {
-  if (!premiumSuggestion) {
-    alert("Primero selecciona un partido y espera a que termine el análisis.");
+/* =========================================================
+   PARTIDOS IMPORTANTES Y COMBINADA DIARIA
+========================================================= */
+
+function colombiaToday() {
+  return new Intl.DateTimeFormat("en-CA", {
+    timeZone: "America/Bogota",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit"
+  }).format(new Date());
+}
+
+function renderDaily(data) {
+  dailyData = data;
+  dailySelections = Array.isArray(data.premiumSelections)
+    ? data.premiumSelections
+    : [];
+
+  $("dailyDate").textContent =
+    `Fecha Colombia: ${data.date} · ${data.totalMatches || 0} partidos · ${data.analyzedMatches || 0} analizados`;
+
+  const list = $("dailyMatches");
+
+  if (!data.matches?.length) {
+    list.innerHTML =
+      '<div class="daily-message">No hay partidos con historial suficiente para mostrar análisis en esta fecha.</div>';
+  } else {
+    list.innerHTML = data.matches.map(item => {
+      const m = item.match;
+      const p = item.probabilities;
+
+      const dt = m.date
+        ? new Intl.DateTimeFormat("es-CO", {
+            timeZone: "America/Bogota",
+            hour: "2-digit",
+            minute: "2-digit"
+          }).format(new Date(m.date))
+        : "Hora por confirmar";
+
+      const home = escapeHTML(m.home.name);
+      const away = escapeHTML(m.away.name);
+      const pct = value => `${Number(value).toFixed(1)}%`;
+
+      return `
+        <article class="daily-card"
+          data-league="${escapeHTML(item.league)}"
+          data-match="${escapeHTML(m.id)}">
+
+          <small>${escapeHTML(item.competition)} · ${dt} (Colombia)</small>
+          <h4>${home} vs ${away}</h4>
+
+          <small>
+            Historial: ${item.homeMatches} local ·
+            ${item.awayMatches} visitante
+          </small>
+
+          <div class="daily-probs">
+            <span class="daily-chip">1 <b>${pct(p.homeWin)}</b></span>
+            <span class="daily-chip">X <b>${pct(p.draw)}</b></span>
+            <span class="daily-chip">2 <b>${pct(p.awayWin)}</b></span>
+            <span class="daily-chip">+2.5 <b>${pct(p.over25)}</b></span>
+            <span class="daily-chip">-2.5 <b>${pct(p.under25)}</b></span>
+            <span class="daily-chip">BTTS <b>${pct(p.btts)}</b></span>
+          </div>
+
+          <small>
+            ${item.bestMarket
+              ? `Mayor mercado: ${escapeHTML(item.bestMarket.name)} (${pct(item.bestMarket.probability)})`
+              : "Sin mercado que supere el filtro premium"}
+          </small>
+        </article>
+      `;
+    }).join("");
+
+    list.querySelectorAll(".daily-card").forEach(card =>
+      card.addEventListener("click", async () => {
+        const league = card.dataset.league;
+        const matchId = card.dataset.match;
+
+        leagueSelect.value = league;
+        selectedLeague = league;
+
+        selectedCompetition =
+          leagueSelect.options[leagueSelect.selectedIndex]?.textContent || "";
+
+        await loadMatches();
+
+        const match = allMatches.find(
+          item => String(item.id) === String(matchId)
+        );
+
+        if (match) openAnalysis(match);
+      })
+    );
+  }
+
+  renderDailyPremium();
+}
+
+function renderDailyPremium() {
+  const target = $("premiumSelections");
+  const button = $("buyDailyBtn");
+
+  if (dailyUnlocked) {
+    button.disabled = true;
+    button.textContent = "Combinada desbloqueada";
     return;
   }
 
-  const buttons = document.querySelectorAll(".premium-button");
+  if (dailySelections.length) {
+    target.innerHTML = dailySelections.map((pick, index) => `
+      <div class="premium-pick">
+        <span class="pick-number">${index + 1}</span>
 
-  buttons.forEach(button => {
-    button.disabled = true;
-    button.textContent = "Preparando pago...";
-  });
+        <span>
+          <b>${escapeHTML(pick.home)} vs ${escapeHTML(pick.away)}</b>
+          <br>
+          ${escapeHTML(pick.competition)} · ${escapeHTML(pick.market)}
+          <br>
+          <small>${escapeHTML(
+            pick.rationale || "Modelo estadístico e historial disponible"
+          )}</small>
+        </span>
+
+        <span class="pick-prob">
+          ${Number(pick.probability).toFixed(1)}%
+        </span>
+      </div>
+    `).join("");
+  } else {
+    target.innerHTML =
+      '<div class="daily-message">No hay selecciones que cumplan los criterios estadísticos.</div>';
+  }
+
+  const enough =
+    dailySelections.length === 5 &&
+    dailyData?.enoughSelections;
+
+  button.disabled = !enough;
+
+  $("premiumStatus").textContent = enough
+    ? "Cinco partidos distintos cumplen el filtro."
+    : "No hay cinco selecciones fiables; el pago permanece deshabilitado.";
+}
+
+async function loadDaily() {
+  $("dailyMatches").innerHTML =
+    '<div class="daily-message">Consultando partidos de todas las competiciones...</div>';
+
+  $("premiumSelections").innerHTML =
+    '<div class="daily-message">Calculando probabilidades e historial...</div>';
+
+  $("buyDailyBtn").disabled = true;
+
+  try {
+    const data = await apiRequest(
+      "/api/daily?date=" + encodeURIComponent(colombiaToday())
+    );
+
+    renderDaily(data);
+
+  } catch (error) {
+    $("dailyMatches").innerHTML = `
+      <div class="daily-message">
+        No fue posible cargar el análisis global:
+        ${escapeHTML(error.message)}
+      </div>
+    `;
+
+    $("premiumSelections").innerHTML =
+      '<div class="daily-message">No se puede generar la combinada sin datos verificados.</div>';
+
+    $("premiumStatus").textContent = "Análisis no disponible.";
+  }
+}
+
+/* =========================================================
+   INICIAR PAGO DE LA COMBINADA DIARIA
+   NO MODIFICA EL WORKER DE WOMPI
+========================================================= */
+
+async function startDailyPurchase() {
+  if (!dailyData?.enoughSelections || dailySelections.length !== 5) {
+    alert("No hay cinco selecciones que cumplan los criterios.");
+    return;
+  }
+
+  const button = $("buyDailyBtn");
+  button.disabled = true;
+  button.textContent = "Preparando pago...";
 
   try {
     const response = await fetch(
@@ -1160,213 +1318,182 @@ async function startPremiumPurchase() {
       {
         method: "POST",
         headers: {
-          "Content-Type": "application/json",
-          "Accept": "application/json"
+          "Content-Type": "application/json"
         },
         body: JSON.stringify({
-          league: premiumSuggestion.league,
-          matchId: premiumSuggestion.matchId,
-          home: premiumSuggestion.home,
-          away: premiumSuggestion.away,
-          competition: premiumSuggestion.competition
+          league: "DAILY",
+          matchId: "DAILY-" + dailyData.date,
+          home: "Combinada diaria",
+          away: "5 selecciones",
+          competition: "Pronóstico premium diario"
         })
       }
     );
 
     const data = await response.json();
 
-    if (
-      !response.ok ||
-      !data.success ||
-      !data.checkoutUrl ||
-      !data.token
-    ) {
+    if (!response.ok || data.success === false) {
       throw new Error(
         data.error ||
-        data.details ||
-        "No fue posible iniciar el pago."
+        data.message ||
+        "No se pudo iniciar el pago."
+      );
+    }
+
+    const checkoutUrl =
+      data.checkoutUrl ||
+      data.checkout_url ||
+      data.paymentUrl ||
+      data.payment_url ||
+      data.url ||
+      data.data?.checkoutUrl ||
+      data.data?.url;
+
+    const token =
+      data.token ||
+      data.accessToken ||
+      data.paymentToken ||
+      data.orderToken ||
+      data.reference ||
+      data.data?.token ||
+      data.data?.accessToken;
+
+    if (!checkoutUrl || !token) {
+      throw new Error(
+        "El servicio de pagos no devolvió el enlace o el identificador de compra."
       );
     }
 
     localStorage.setItem(
-      PAYMENT_STORAGE_KEY,
+      DAILY_PAYMENT_KEY,
       JSON.stringify({
-        token: data.token,
-        suggestion: premiumSuggestion,
-        createdAt: new Date().toISOString()
+        token,
+        dailyDate: dailyData.date,
+        dailySelections,
+        createdAt: Date.now()
       })
     );
 
-    paymentNotice(
-      "Abriendo Wompi para completar el pago de $1.500 COP..."
-    );
-
-    window.location.href = data.checkoutUrl;
+    window.location.href = checkoutUrl;
 
   } catch (error) {
-    buttons.forEach(button => {
-      button.disabled = false;
-      button.textContent = "Desbloquear apuesta sugerida";
-    });
+    button.disabled = false;
+    button.textContent = "Desbloquear combinada";
 
-    paymentNotice(
-      "No fue posible iniciar el pago: " + error.message
-    );
+    $("premiumStatus").textContent = error.message;
+
+    alert("No fue posible iniciar el pago: " + error.message);
   }
 }
 
-function getPaymentToken() {
-  const params = new URLSearchParams(window.location.search);
-  const fromUrl = params.get("payment_token");
+/* =========================================================
+   VERIFICAR PAGO Y DESBLOQUEAR COMBINADA
+========================================================= */
 
-  if (fromUrl) return fromUrl;
+async function resumeDailyPayment() {
+  const raw = localStorage.getItem(DAILY_PAYMENT_KEY);
+
+  if (!raw) return;
+
+  let pending;
 
   try {
-    const saved = JSON.parse(
-      localStorage.getItem(PAYMENT_STORAGE_KEY) || "null"
-    );
-
-    return saved?.token || null;
-
+    pending = JSON.parse(raw);
   } catch {
-    return null;
+    return;
   }
-}
 
-async function resumePaymentCheck() {
-  const token = getPaymentToken();
+  if (!pending?.token ||
+      !Array.isArray(pending.dailySelections)) {
+    return;
+  }
 
-  if (!token || paymentCheckInProgress) return;
+  $("premiumStatus").textContent =
+    "Verificando la confirmación del pago...";
 
-  paymentCheckInProgress = true;
-
-  paymentNotice(
-    "Estamos verificando la confirmación de Wompi. No realices otro pago; el acceso se habilitará automáticamente cuando llegue la aprobación."
-  );
-
-  try {
-    for (let attempt = 0; attempt < 90; attempt++) {
+  for (let i = 0; i < 90; i++) {
+    try {
       const response = await fetch(
         PAYMENTS_API +
         "/api/payments/status?token=" +
-        encodeURIComponent(token),
-        {
-          headers: { "Accept": "application/json" },
-          cache: "no-store"
-        }
+        encodeURIComponent(pending.token)
       );
 
       const data = await response.json();
 
       if (
-        response.ok &&
-        data.success &&
-        data.approved === true &&
+        data.paid === true ||
+        data.approved === true ||
         data.status === "APPROVED"
       ) {
-        premiumUnlocked = true;
+        dailySelections = pending.dailySelections;
+        dailyUnlocked = true;
 
-        paymentNotice(
-          "Pago aprobado. Tu pronóstico premium ya está habilitado.",
-          true
-        );
+        localStorage.removeItem(DAILY_PAYMENT_KEY);
 
-        const matchInfo = data.match || {};
-        const savedLeague = matchInfo.league;
-        const savedMatchId = matchInfo.matchId;
+        const output = $("premiumUnlocked");
+        output.classList.remove("hidden");
 
-        if (savedLeague && savedMatchId) {
-          selectedLeague = savedLeague;
+        output.innerHTML = `
+          <h3>Combinada premium desbloqueada</h3>
 
-          const option = [...leagueSelect.options].find(
-            item => item.value === savedLeague
-          );
+          <p class="premium-note">
+            Pago confirmado. Estas son tus cinco selecciones:
+          </p>
 
-          if (option) {
-            leagueSelect.value = savedLeague;
-            selectedCompetition = option.textContent;
+          <div class="premium-list">
+            ${dailySelections.map((pick, index) => `
+              <div class="premium-pick">
+                <span class="pick-number">${index + 1}</span>
 
-          } else if (matchInfo.competition) {
-            selectedCompetition = matchInfo.competition;
-          }
+                <span>
+                  <b>${escapeHTML(pick.home)} vs ${escapeHTML(pick.away)}</b>
+                  <br>
+                  ${escapeHTML(pick.competition)} ·
+                  ${escapeHTML(pick.market)}
+                </span>
 
-          const analysis = await apiRequest(
-            "/api/analyze?league=" +
-            encodeURIComponent(savedLeague) +
-            "&matchId=" +
-            encodeURIComponent(savedMatchId)
-          );
+                <span class="pick-prob">
+                  ${Number(pick.probability).toFixed(1)}%
+                </span>
+              </div>
+            `).join("")}
+          </div>
+        `;
 
-          renderAnalysis(analysis);
+        $("premiumStatus").textContent =
+          "Pago aprobado y combinada habilitada.";
 
-          $("analysisSection").classList.remove("hidden");
+        $("buyDailyBtn").textContent =
+          "Combinada desbloqueada";
 
-          $("analysisSection").scrollIntoView({
-            behavior: "smooth",
-            block: "start"
-          });
-        }
+        $("buyDailyBtn").disabled = true;
 
-        localStorage.removeItem(PAYMENT_STORAGE_KEY);
-
-        const cleanUrl = new URL(window.location.href);
-
-        cleanUrl.searchParams.delete("payment_token");
-        cleanUrl.searchParams.delete("id");
-
-        window.history.replaceState(
-          {},
-          document.title,
-          cleanUrl.toString()
-        );
-
-        paymentCheckInProgress = false;
         return;
       }
 
       if (
-        response.ok &&
-        data.success &&
-        ["DECLINED", "VOIDED", "ERROR"].includes(data.status)
+        data.status === "DECLINED" ||
+        data.status === "ERROR" ||
+        data.status === "VOIDED"
       ) {
-        paymentNotice(
-          "Wompi reportó el pago como " +
-          data.status +
-          ". No se desbloqueó el pronóstico. Puedes iniciar un nuevo pago cuando quieras."
-        );
+        $("premiumStatus").textContent =
+          "El pago no fue aprobado. Puedes intentarlo nuevamente.";
 
-        localStorage.removeItem(PAYMENT_STORAGE_KEY);
-        paymentCheckInProgress = false;
         return;
       }
 
-      if (attempt % 5 === 0) {
-        paymentNotice(
-          "Pago recibido por Wompi; esperando la confirmación segura del servidor. No vuelvas a pagar. Verificación " +
-          (attempt + 1) +
-          "/90."
-        );
-      }
-
-      await new Promise(resolve => setTimeout(resolve, 2000));
+    } catch (error) {
+      // Continúa verificando el estado del pago.
     }
 
-    paymentNotice(
-      "El pago todavía aparece pendiente de confirmación. No vuelvas a pagar. Cuando Wompi envíe la aprobación, puedes consultar nuevamente.",
-      false,
-      true
+    await new Promise(resolve =>
+      setTimeout(resolve, 2000)
     );
-
-  } catch (error) {
-    paymentNotice(
-      "No se pudo consultar el estado del pago: " + error.message,
-      false,
-      true
-    );
-
-  } finally {
-    paymentCheckInProgress = false;
   }
+
+  $("premiumStatus").textContent =
+    "La confirmación sigue pendiente. Actualiza la página para volver a verificar.";
 }
 
 /* =========================================================
@@ -1392,8 +1519,8 @@ $("backBtn").addEventListener("click", () => {
   });
 });
 
-window.startPremiumPurchase = startPremiumPurchase;
-window.resumePaymentCheck = resumePaymentCheck;
+$("dailyRefreshBtn").addEventListener("click", loadDaily);
+$("buyDailyBtn").addEventListener("click", startDailyPurchase);
 
 /* =========================================================
    INICIO
@@ -1402,11 +1529,8 @@ window.resumePaymentCheck = resumePaymentCheck;
 async function init() {
   await checkConnection();
   await loadCompetitions();
-
-  // Si Wompi devuelve al usuario al sitio, consultar la orden automáticamente.
-  if (getPaymentToken()) {
-    await resumePaymentCheck();
-  }
+  await loadDaily();
+  await resumeDailyPayment();
 }
 
 init();
