@@ -1,0 +1,5 @@
+
+User-agent: *
+Allow: /
+
+Sitemap: https://rocadevi996-beep.github.io/DE-ALBA-PREDICCIONES/sitemap.xml
