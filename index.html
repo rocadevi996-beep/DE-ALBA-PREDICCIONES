@@ -252,6 +252,27 @@ footer{
 @media(max-width:950px){.daily-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:600px){.daily-grid{grid-template-columns:1fr}.daily-section{padding:15px}.premium-pick{grid-template-columns:30px 1fr}.pick-prob{grid-column:2}}
 
+
+/* Estadísticas avanzadas y simulador de momios */
+.advanced-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin:12px 0 20px}
+.advanced-box{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:13px;min-width:0}
+.advanced-box small{display:block;color:var(--muted);font-size:10px;line-height:1.4}
+.advanced-box strong{display:block;font-size:20px;margin:7px 0 3px}
+.advanced-box span{font-size:10px;color:var(--muted)}
+.odds-label{display:block;color:var(--muted);font-size:10px;margin-top:5px}
+.simulator{margin-top:16px;padding:16px;background:#0b1b1a;border:1px solid #285046;border-radius:12px}
+.simulator h4{margin:0 0 10px;color:var(--green)}
+.simulator-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+.simulator label{display:block;color:var(--muted);font-size:10px;margin-bottom:6px}
+.simulator input{width:100%;height:42px;border-radius:9px;border:1px solid var(--line);background:#101827;color:var(--text);padding:0 11px;font:inherit}
+.sim-result{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:13px;padding-top:12px;border-top:1px solid #285046}
+.sim-result strong{color:var(--green);font-size:17px}
+.sim-note{font-size:10px;color:#b7c9c4;line-height:1.5;margin-top:10px}
+.daily-market-line{display:flex;gap:7px;flex-wrap:wrap;margin:8px 0}
+.daily-chip em{font-style:normal;color:#b8c7d9}
+@media(max-width:950px){.advanced-grid{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:600px){.advanced-grid{grid-template-columns:repeat(2,1fr)}.simulator-grid{grid-template-columns:1fr}}
+
 </style>
 </head>
 
@@ -413,8 +434,7 @@ const leagueSelect = $("leagueSelect");
 const filterSelect = $("filterSelect");
 const sortSelect = $("sortSelect");
 const matchContainer = $("matchContainer");
-
-/* =========================================================
+  /* =========================================================
    CONEXIÓN CON EL WORKER
 ========================================================= */
 
@@ -865,8 +885,7 @@ function calculateProbabilities(homeStats, awayStats) {
     scorelines: scorelines.slice(0,5)
   };
 }
-
-/* =========================================================
+  /* =========================================================
    RENDERIZAR ANÁLISIS
 ========================================================= */
 
@@ -964,11 +983,7 @@ function renderAnalysis(data) {
       </div>
     </div>
 
-    <div class="warning">
-      Los datos de córneres, tarjetas, remates y faltas no se encuentran
-      incluidos en el historial que entrega este Worker. No se calculan
-      ni se inventan esos mercados.
-    </div>
+    ${renderAdvancedStats(data)}
 
     <p class="disclaimer">
       Fuente de calendario e historial: ESPN. Estimaciones de goles:
@@ -980,6 +995,33 @@ function renderAnalysis(data) {
   `;
 
   $("analysisContent").innerHTML = html;
+}
+
+function renderAdvancedStats(data) {
+  const h = data.homeAdvanced?.averages || {};
+  const a = data.awayAdvanced?.averages || {};
+  const metrics = [
+    ["Córneres", "corners"], ["Tarjetas amarillas", "yellowCards"],
+    ["Tarjetas rojas", "redCards"], ["Remates", "shots"],
+    ["Remates al arco", "shotsOnTarget"], ["Faltas", "fouls"]
+  ];
+  const fmt = v => Number.isFinite(v) ? v.toFixed(1) : "Sin dato";
+  const rows = metrics.map(([label,key]) => `
+    <div class="advanced-box">
+      <small>${label} por partido</small>
+      <strong>${fmt(h[key])} · ${fmt(a[key])}</strong>
+      <span>Local · Visitante</span>
+    </div>
+  `).join("");
+  const hN = data.dataQuality?.homeAdvancedMatches || 0;
+  const aN = data.dataQuality?.awayAdvancedMatches || 0;
+  const hasAny = metrics.some(([,key]) => Number.isFinite(h[key]) || Number.isFinite(a[key]));
+  return `
+    <h3 class="subheading">Estadísticas avanzadas</h3>
+    <p class="count">Promedios por partido en los encuentros históricos con cobertura disponible.</p>
+    <div class="advanced-grid">${rows}</div>
+    <div class="warning">Cobertura de estadísticas avanzadas: ${hN} partidos del local y ${aN} del visitante. ${hasAny ? "Los mercados avanzados se estiman únicamente cuando ambos equipos tienen datos disponibles." : "ESPN no entregó datos avanzados suficientes para este encuentro; no se asignan valores ficticios."}</div>
+  `;
 }
 
 /* =========================================================
@@ -1037,6 +1079,7 @@ function probabilityCard(title, value) {
     <div class="prob-card">
       <small>${title}</small>
       <strong>${rounded}%</strong>
+      <span class="odds-label">Momio teórico: ${value > 0 ? (100 / value).toFixed(2) : "—"}</span>
       <div class="bar">
         <span style="width:${clamp(value,0,100)}%"></span>
       </div>
@@ -1171,20 +1214,24 @@ function renderDaily(data) {
       const pct = value =>
         `${Number(value).toFixed(1)}%`;
 
-      const statistics = p
+      const advancedAvailable = Object.values(item.advancedStats || {}).some(value => Number.isFinite(value));
+      const statistics = (p || advancedAvailable)
         ? `
-          <div class="daily-probs">
+          ${p ? `<div class="daily-probs">
             <span class="daily-chip">1 <b>${pct(p.homeWin)}</b></span>
             <span class="daily-chip">X <b>${pct(p.draw)}</b></span>
             <span class="daily-chip">2 <b>${pct(p.awayWin)}</b></span>
             <span class="daily-chip">+2.5 <b>${pct(p.over25)}</b></span>
             <span class="daily-chip">-2.5 <b>${pct(p.under25)}</b></span>
             <span class="daily-chip">BTTS <b>${pct(p.btts)}</b></span>
-          </div>
+          </div>` : `<div class="daily-probs"><span class="daily-chip">Estadísticas avanzadas disponibles</span></div>`}
           <small>Historial: ${item.homeMatches || 0} partidos local · ${item.awayMatches || 0} visitante</small>
+          <div class="daily-market-line">
+            ${Object.entries(item.advancedStats || {}).filter(([,v]) => Number.isFinite(v)).map(([k,v]) => `<span class="daily-chip"><em>${({corners:"Córneres",cards:"Tarjetas",shots:"Remates",shotsOnTarget:"Al arco",fouls:"Faltas"})[k] || k}:</em> <b>${Number(v).toFixed(1)}</b></span>`).join("")}
+          </div>
           <small>${item.bestMarket
-            ? `Mercado destacado: ${escapeHTML(item.bestMarket.name)} (${pct(item.bestMarket.probability)})`
-            : "Partido analizado; no hay un mercado que supere el filtro premium."}</small>
+            ? `Mercado destacado: ${escapeHTML(item.bestMarket.name)} (${pct(item.bestMarket.probability)}) · Momio teórico ${Number(item.bestMarket.odds).toFixed(2)}`
+            : "Historial consultado; no hay mercados calculables con los datos recibidos."}</small>
         `
         : `
           <div class="daily-probs">
@@ -1230,8 +1277,7 @@ function renderDaily(data) {
 
   renderDailyPremium();
 }
-
-function renderDailyPremium() {
+  function renderDailyPremium() {
   const target = $("premiumSelections");
   const button = $("buyDailyBtn");
 
@@ -1250,21 +1296,38 @@ function renderDailyPremium() {
           ${escapeHTML(pick.competition)} · ${escapeHTML(pick.market)}<br>
           <small>${escapeHTML(pick.rationale || "Análisis estadístico e historial disponible")}</small>
         </span>
-        <span class="pick-prob">${Number(pick.probability).toFixed(1)}%</span>
+        <span class="pick-prob">${Number(pick.probability).toFixed(1)}%<br><small>Momio ${Number(pick.odds).toFixed(2)}</small></span>
       </div>
     `).join("");
+
+    const combinedOdds = dailySelections.reduce((total, pick) => total * Number(pick.odds || 1), 1);
+    target.innerHTML += `
+      <div class="simulator">
+        <h4>Simulador de ganancia potencial</h4>
+        <div class="simulator-grid">
+          <div><label for="stakeInput">Monto a simular (COP)</label><input id="stakeInput" type="number" min="1" step="500" value="10000"></div>
+          <div><label>Momio combinado teórico</label><input id="combinedOdds" type="text" readonly value="${combinedOdds.toFixed(2)}"></div>
+          <div><label>Retorno potencial</label><input id="potentialReturn" type="text" readonly value="$${Math.round(10000 * combinedOdds).toLocaleString("es-CO")} COP"></div>
+        </div>
+        <div class="sim-result"><span>Ganancia potencial</span><strong id="potentialProfit">$${Math.round(10000 * (combinedOdds - 1)).toLocaleString("es-CO")} COP</strong></div>
+        <div class="sim-note">Momios teóricos derivados de las probabilidades del modelo; no son cuotas ofrecidas por una casa de apuestas. El cálculo combinado multiplica las cuotas y supone independencia entre selecciones. No incluye márgenes comerciales ni correlaciones.</div>
+      </div>
+    `;
+    const stake = $("stakeInput");
+    if (stake) stake.addEventListener("input", () => {
+      const amount = Math.max(0, Number(stake.value) || 0);
+      $("potentialReturn").value = "$" + Math.round(amount * combinedOdds).toLocaleString("es-CO") + " COP";
+      $("potentialProfit").textContent = "$" + Math.round(amount * (combinedOdds - 1)).toLocaleString("es-CO") + " COP";
+    });
   } else {
-    target.innerHTML =
-      '<div class="daily-message">Todavía no hay mercados que cumplan los criterios estadísticos para la combinada.</div>';
+    target.innerHTML = '<div class="daily-message">Los partidos del calendario se muestran aunque no tengan historial. En esta fecha no hay suficientes datos verificables para calcular una combinada sin inventar probabilidades.</div>';
   }
 
-  const available = dailySelections.length >= 2;
-
+  const available = dailySelections.length >= 1;
   button.disabled = !available;
-
   $("premiumStatus").textContent = available
-    ? "Combinada disponible para desbloquear."
-    : "Se necesitan al menos dos partidos con mercados estadísticos fiables.";
+    ? "Selecciones disponibles. Puedes simular el monto y desbloquear el pronóstico."
+    : "Esperando datos históricos verificables para calcular una selección.";
 }
 
 async function loadDaily() {
@@ -1300,8 +1363,8 @@ async function loadDaily() {
 ========================================================= */
 
 async function startDailyPurchase() {
-  if (!dailyData || dailySelections.length < 2) {
-    alert("Todavía no hay suficientes selecciones fiables para construir la combinada.");
+  if (!dailyData || dailySelections.length < 1) {
+    alert("Todavía no hay selecciones calculables con datos históricos verificables.");
     return;
   }
 
@@ -1437,7 +1500,8 @@ async function resumeDailyPayment() {
               <span class="pick-number">${i + 1}</span>
               <span>
                 <b>${escapeHTML(p.home)} vs ${escapeHTML(p.away)}</b><br>
-                ${escapeHTML(p.competition)} · ${escapeHTML(p.market)}
+                ${escapeHTML(p.competition)} · ${escapeHTML(p.market)}<br>
+                <small>Momio teórico ${Number(p.odds).toFixed(2)}</small>
               </span>
               <span class="pick-prob">${Number(p.probability).toFixed(1)}%</span>
             </div>
